@@ -25,8 +25,8 @@ For a first push, explicitly identify your GitHub repository and branch. If the 
 | ID | Change | Ready when |
 |---|---|---|
 | D1 | Describe the student problem and prepare observation notes | The form records steps, time, tools, risk and consent without collecting identifiers. |
-| D2 | Record the first actual student workflow | An anonymised observation shows how a student researched a recent drive. |
-| D3 | Validate with a second session | The metric, completion checklist, real tracker integration and scorecard are documented. |
+| D2 | Record the first actual student workflow | An anonymised observation shows how a student researched a recent drive and where they kept research and application details, if anywhere. |
+| D3 | Validate with a second session | Document the metric, completion checklist, scorecard and evidence for the integration choice. Check current Notion use for research and tracking separately. If the workflow does not fit, record the actual tool and revisit scope before building the integration. |
 
 Suggested metric: median paired minutes saved from opening a listing to saving a factually correct, source-backed brief. Report errors and incomplete attempts separately. The problem must reach the programme's 12/16 gate before implementation. Keep a private record of the real participant and their permission.
 
@@ -69,9 +69,20 @@ Suggested metric: median paired minutes saved from opening a listing to saving a
 |---|---|---|
 | T1 | Save private reports and compare two roles | Current stipend and conditional annual pay remain separate. Common topics cite their sources. |
 | T2 | Rescan a revised notice | A changed deadline produces a difference. Formatting alone does not. |
-| T3 | Connect the pilot student's actual tracker | Test OAuth, revoked access, column mapping and read-only preview with a controlled account. |
-| T4 | Write only approved tracker fields | A declined or stale preview writes nothing. A retry never duplicates the row or overwrites notes. |
+| T3 | Connect the validated tracker and preview changes | For Notion, test OAuth, database selection, property mapping, revoked access and a read-only preview in a controlled workspace. |
+| T4 | Save approved application details and research | Test first save, revised JD, rejection, stale approval, duplicate clicks and recovery using the checks below. |
 | T5 | Demonstrate the complete workflow to a participant | Record what they actually tried, where they got stuck and the improvement requested. |
+
+### T3–T4 proposed Notion workflow
+
+Notion is the preferred candidate pending D3. Confirm that the student already uses it and can authorise the intended destination. Keep research available privately if access is unavailable.
+
+1. **Connect and preview.** After OAuth, the student selects an accessible placement database and maps properties such as company, role, hiring cycle, deadline, pay basis, source and JD revision. Flag missing or incompatible properties. Show the destination, sharing risks, old and proposed values and page content before any write.
+2. **Organise research.** Link each application to a dedicated company research page. Keep role-specific sections distinct. Format the AI-generated report with headings, lists and source links. Date historical interview experiences and label their role and campus. Include only approved LinkedIn alumni findings with source links and employment uncertainty. Exclude private resume details and connection drafts.
+3. **Approve once.** A single **Save to Notion** click on the reviewed preview authorises exactly those changes. Bind approval to the student, destination, revision and proposed changes. Recheck access and destination state before writing. Declined, expired or stale previews write nothing.
+4. **Update selectively.** Match applications by student, destination and stable drive identity, including role and cycle. On rescan, preview only changed properties and affected report sections. Withhold disputed deadlines until clarified and approved. Preserve student notes, status, other roles and edits to generated text. If ownership or a match is ambiguous, pause for review.
+5. **Recover safely.** Track each operation and completed step. Repeated clicks must reuse the same result. Test a timeout after page creation and a partial report update. Reconcile remote state before resuming, verify by reading back and stop if the outcome is unclear. Prevent duplicate applications, company pages and report sections.
+6. **Observe failures.** Respect rate-limit retry delays and use bounded backoff for transient failures. Request reconnection for revoked access. Test throttling and retry exhaustion. Log a pseudonymous operation ID, stage, latency, retry count, error category and verified outcome. Exclude tokens, personal details and page contents.
 
 ## P. Prove reliability and measured impact
 
@@ -98,7 +109,7 @@ Example subjects when the corresponding changes really exist
 - docs: define the placement research timing checklist
 - feat: capture inline job details without application badges
 - feat: flag conflicting deadlines across the page and attached JD
-- fix: preserve student notes when a tracker row moves
+- fix: preserve student notes when a job description changes
 - perf: reuse company research for deadline-only revisions
 
 ## Interview evidence

@@ -8,6 +8,8 @@ The proposed Chrome extension would help a student review one RecruitSage listin
 
 Planned LinkedIn research includes finding relevant alumni and public posts, linking to sources and flagging uncertain employment. Students could open a prefilled search or review a personalised connection note and send it themselves on LinkedIn.
 
+Notion is the preferred tracker pending student discovery. The proposed **Save to Notion** action would let students approve application details and linked company research pages in a database they select. Later updates would preserve personal notes.
+
 ## Discovery
 
 1. Read the [problem statement](docs/discovery/problem-statement.md) for the assumptions to test.
