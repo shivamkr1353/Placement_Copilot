@@ -75,4 +75,4 @@ Invoke-RestMethod http://127.0.0.1:8000/api/v1/ready
 docker compose down
 ```
 
-Compose enables documentation for local development. The standalone image defaults to production with documentation disabled.
+Compose enables documentation for local development. The standalone image defaults to production with documentation disabled. The [CI workflow](.github/workflows/backend.yml) defines lint, format, test, container build and readiness checks for pushes and pull requests.

@@ -1,0 +1,33 @@
+name: Backend
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.26"
+      - run: uv sync --locked
+      - run: uv run --locked ruff check .
+      - run: uv run --locked ruff format --check .
+      - run: uv run --locked pytest -q
+      - name: Build and smoke-test the backend
+        working-directory: .
+        run: |
+          docker compose up --build --wait --wait-timeout 90
+          curl --fail --max-time 5 http://127.0.0.1:8000/api/v1/ready
+      - name: Stop containers
+        if: always()
+        working-directory: .
+        run: docker compose down
