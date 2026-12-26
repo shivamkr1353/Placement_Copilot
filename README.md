@@ -1,6 +1,6 @@
 # Placement Intelligence Copilot
 
-**Under development · Discovery stage.** There is no application to install yet.
+**Under development · Discovery complete.** The A1 backend exposes service checks and local API documentation only. No placement data or external credentials are required.
 
 The project explores whether students can spend less time researching a campus job while keeping deadlines, eligibility and pay traceable to their sources.
 
@@ -19,3 +19,47 @@ The project mentor selected Notion for the external integration. Students would 
 Keep completed forms and private materials out of Git. No pilot results are available yet.
 
 The [validation plan](docs/discovery/validation.md) separates reported experience from measured outcomes. The [system design](docs/architecture.md) and [verification plan](docs/verification.md) describe proposed work only.
+
+## Run the backend on Windows
+
+From the repository root with Python 3.13 and uv installed, run in PowerShell.
+
+```powershell
+Set-Location backend
+uv sync --locked
+uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Open [Swagger UI](http://127.0.0.1:8000/docs) or [OpenAPI JSON](http://127.0.0.1:8000/openapi.json). Stop with Ctrl+C. The app logs route templates and request IDs. Keep Uvicorn access logging off to avoid recording raw URLs.
+
+Defaults work without a file. For overrides, copy [backend/.env.example](backend/.env.example) to `backend/.env` if absent. Process variables take precedence. Set `COPILOT_ENVIRONMENT` to development, test or production, `COPILOT_DOCS_ENABLED` to true or false and `COPILOT_REQUEST_TIMEOUT_SECONDS` to a positive number up to 120. Production always disables documentation. Use the exact paths below without trailing slashes. Restart after changes.
+
+In another PowerShell window, check the running service.
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/health
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/ready
+curl.exe -i http://127.0.0.1:8000/missing
+```
+
+Health returns 200 with `ok` if the process responds. Readiness returns 200 with `ready` after startup or 503 while unavailable. There are no downstream dependencies to probe yet.
+
+### Error contract
+
+The missing route returns 404. Example body with a placeholder ID:
+
+```json
+{"code":"not_found","message":"Check the requested address.","retryable":false,"traceId":"<request-id>"}
+```
+
+Match `traceId` to the response's `X-Request-ID` and the log's `request_id`. Use `code` for UI decisions and `message` for display. End loading and keep edits. Correct invalid input (422) or a wrong method (405). For a retryable read (503 or 504), offer retry and respect Retry-After when present. For unexpected errors (500), display the request ID for support. Never replay an uncertain write automatically.
+
+### Tests and lint
+
+Run from `backend` without starting a server.
+
+```powershell
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked pytest -q
+```
