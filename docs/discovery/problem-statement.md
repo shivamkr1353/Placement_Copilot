@@ -2,7 +2,7 @@
 
 ## Working hypothesis
 
-A student deciding whether to apply and what to prepare may need to reconcile a RecruitSage notice, a linked job description (JD) and past interview accounts. Copying details between tabs and a personal tracker may take time and leave an outdated deadline after a revision.
+A student deciding what to prepare for one RecruitSage role may repeatedly search for company information, relevant campus interviews and reliable pay details. An older account can describe another role. A linked job description (JD) can disagree with a notice. The challenge is to save a brief that explains which facts apply and what still needs checking when a notice changes.
 
 ## What to observe
 
@@ -19,4 +19,4 @@ The proposed outcome is a saved brief with checkable sources and visible uncerta
 
 Use two or more anonymised sessions to assess whether this problem recurs and what an error costs. Agree on a completion checklist and one success metric. Document the evidence behind a problem score of at least 12/16 before implementation. Reconsider the scope if the evidence falls short.
 
-Notion is a candidate for the pilot. Confirm how the student currently uses it, whether a placement database exists and which updates they would authorise. General familiarity with Notion alone does not establish a fit. If the student uses another system, document that workflow and leave the integration choice open.
+The mentor requires Notion. Preserve the student's existing workflow as the baseline. Test the usefulness of approved Notion updates separately. Document actual prior use, if any, before claiming the FDE existing-system requirement.

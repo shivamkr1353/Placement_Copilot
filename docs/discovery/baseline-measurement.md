@@ -1,6 +1,6 @@
 # Manual baseline for one job
 
-**Proposed metric for discussion** — median minutes saved per student across matched tasks that pass the same factual checks. Confirm the definition with the student before building.
+**Proposed metric** — median of the paired time differences for valid manual and assisted briefs. Use one matched pair per student for the primary comparison. Confirm the definition and useful improvement with the student before building.
 
 ## Time the usual workflow
 
@@ -12,6 +12,8 @@
 Use the student's existing tools. If they already use Notion, note time spent saving research and updating application properties separately when observable. Do not introduce a new tool for the baseline. If the usual workflow ends without a saved brief, record the observed duration separately from valid completion times.
 
 Include LinkedIn research in the timed task only when it forms part of the agreed workflow. Record time spent finding seniors and checking company or interview posts without copying profile details. Keep drafting, sending and waiting for replies outside the brief timing.
+
+Measure Notion usefulness separately if the normal task ends in another tool. Compare saving and retrieving the same kinds of facts in the usual destination and in Notion. Record setup time separately, help required, failed saves, duplicates, preserved notes and whether the student would reuse it. Do not include optional extra steps in just one side of a timed pair.
 
 ## Draft completion checklist
 
