@@ -8,7 +8,7 @@ The proposed Chrome extension would help a student review one RecruitSage listin
 
 Planned LinkedIn research includes finding relevant alumni and public posts, linking to sources and flagging uncertain employment. Students could open a prefilled search or review a personalised connection note and send it themselves on LinkedIn.
 
-Notion is the preferred tracker pending student discovery. The proposed **Save to Notion** action would let students approve application details and linked company research pages in a database they select. Later updates would preserve personal notes.
+The project mentor selected Notion for the external integration. Students would review application details and linked company research before choosing **Save to Notion**. Updates would preserve personal notes. Whether this improves on existing tools remains a pilot question.
 
 ## Discovery
 
@@ -17,3 +17,5 @@ Notion is the preferred tracker pending student discovery. The proposed **Save t
 3. Follow the [baseline checklist](docs/discovery/baseline-measurement.md) to time the manual task and check accuracy.
 
 Keep completed forms and private materials out of Git. No pilot results are available yet.
+
+The [validation plan](docs/discovery/validation.md) separates reported experience from measured outcomes. The [system design](docs/architecture.md) and [verification plan](docs/verification.md) describe proposed work only.
