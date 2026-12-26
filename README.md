@@ -1,6 +1,6 @@
 # Placement Intelligence Copilot
 
-**Under development · Discovery complete.** The A1 backend exposes service checks and local API documentation only. No placement data or external credentials are required.
+**Under development · Discovery complete.** The backend exposes service checks and local API documentation. Notice cleaning is available as a Python function. No placement data or external credentials are required.
 
 The project explores whether students can spend less time researching a campus job while keeping deadlines, eligibility and pay traceable to their sources.
 
@@ -53,6 +53,20 @@ The missing route returns 404. Example body with a placeholder ID:
 ```
 
 Match `traceId` to the response's `X-Request-ID` and the log's `request_id`. Use `code` for UI decisions and `message` for display. End loading and keep edits. Correct invalid input (422) or a wrong method (405). For a retryable read (503 or 504), offer retry and respect Retry-After when present. For unexpected errors (500), display the request ID for support. Never replay an uncertain write automatically.
+
+### Clean a notice locally
+
+Run this synthetic example from `backend` in PowerShell.
+
+```powershell
+uv run --locked python -c "from app.notice import clean_notice; print(clean_notice(dict(source='page', company='Example Labs', role='Data Intern', deadline='19 Aug', stipend='INR 20000-25000/month', account_id='synthetic')).model_dump_json(exclude_none=True))"
+```
+
+Pass one job's separated fields to `clean_notice`, never a raw portal page. Use `page`, `file` or `paste` for the source. The function cleans spacing and preserves date precision, pay ranges, eligibility wording and conditional terms as text. Missing values and placeholders such as TBD become null. It does not infer amounts or validate calendar dates.
+
+Unexpected keys are dropped. Recognised private lines and personal badges are removed, and common email addresses, phone numbers and web links are masked. Check `warnings` for `ignored_fields`, `redacted` or `invalid:<field>`. Non-text or oversized optional fields (over 50,000 characters) are omitted. Missing or invalid source, company or role raises `NoticeError` with code `invalid_notice`. Correct the input before retrying.
+
+Pattern matching cannot reliably identify every name, identifier or contact format. Inspect results before sharing. Use only synthetic or approved redacted test inputs.
 
 ### Tests and lint
 
