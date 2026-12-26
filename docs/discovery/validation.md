@@ -1,10 +1,20 @@
 # Discovery decision record
 
-One independent written account has been reviewed privately. A recalled workflow cannot establish observed steps or elapsed time. D2 still needs an authorised walkthrough of a recent drive. D3 is pending. The developer's own experience is background only.
+## D2 complete · manual workflow
+
+Two independent written accounts were compared privately. The interviewer personally timed both tasks from opening RecruitSage through saving the research. Typical time estimates and platform counts remain self-reported. The developer's personal use adds context, not another participant.
+
+## D3 complete · discovery decision
+
+The accepted project assessment is **14/16** against a 12/16 threshold. Real user, frequency, messy data, measurable outcome, AI judgement and consequential errors each scored two. Existing-system fit and three-week feasibility each scored one. Neither account establishes prior Notion use. Keep that evidence gap visible to the mentor.
+
+The project has notes from two sessions, a [written problem statement](problem-statement.md) and an agreed measure of placement research time saved while maintaining factual accuracy. The [seven internal checks](baseline-measurement.md) define completion for evaluation. Individual student endorsement of each check is not claimed.
+
+Provisional backend infrastructure began before formal discovery closure. No placement feature or assisted trial was built during discovery. The timed saves establish manual effort only. No paired comparison or quality improvement has been measured.
 
 Keep a private comparison by topic with one column per account, source location, evidence type and unanswered questions. Use the [observation form](interview-template.md) for live work. Keep responses, score justifications and permissions outside Git. Share anonymised summaries only within explicit consent.
 
-## Second independent response
+## Reusable independent response template
 
 Use a private copy. Ask for a recent example before discussing the proposed solution. A participant may skip any question. Avoid names, screenshots, personal links and actual application outcomes.
 
@@ -26,6 +36,6 @@ Use a private copy. Ask for a recent example before discussing the proposed solu
 
 Prioritise one correct, cited brief and conflict handling. Next test role-specific campus evidence, preparation topics, alumni relevance and the mandated Notion save. Validate the incremental value of comparisons, private fit and drafts before expanding the pilot. These are proposed priorities, not measured demand.
 
-Use the [baseline protocol](baseline-measurement.md). Proposed direction: positive median paired savings without lower completion or more critical errors. Report counts and denominators, including unsupported claims and failures. Treat any unauthorised write as a release blocker. The participant must agree on a useful threshold. No result is recorded yet.
+Use the [baseline protocol](baseline-measurement.md). Proposed direction: positive median paired savings without lower completion or more critical errors. Report counts and denominators, including unsupported claims and failures. Treat any unauthorised write as a release blocker. No numerical improvement target has been agreed with students.
 
-Score real user, frequency, messy data, existing system, metric, AI necessity, risk and three-week fit privately from 0 to 2 with evidence. Leave unknowns pending. Confirm two documented sessions, the observed workflow, an agreed measure and at least 12/16 before implementation. If prior use of the mandated tool is absent, ask the evaluator how to evidence the existing-system requirement.
+Keep the evidence behind each score private and revisit the assessment if the pilot scope or integration evidence changes.

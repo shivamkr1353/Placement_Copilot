@@ -17,6 +17,6 @@ The proposed outcome is a saved brief with checkable sources and visible uncerta
 
 ## Decision before building
 
-Use two or more anonymised sessions to assess whether this problem recurs and what an error costs. Agree on a completion checklist and one success metric. Document the evidence behind a problem score of at least 12/16 before implementation. Reconsider the scope if the evidence falls short.
+The [discovery decision](validation.md) records the two sessions, agreed outcome and accepted problem score. Use the internal checklist to compare brief quality across methods.
 
 The mentor requires Notion. Preserve the student's existing workflow as the baseline. Test the usefulness of approved Notion updates separately. Document actual prior use, if any, before claiming the FDE existing-system requirement.
