@@ -1,0 +1,14 @@
+# Local reference material and private pilot notes
+/local-only/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+# Development outputs
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+dist/
