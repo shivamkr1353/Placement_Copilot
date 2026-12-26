@@ -63,3 +63,16 @@ uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked pytest -q
 ```
+
+### Docker alternative
+
+With Docker Desktop running Linux containers, stop any local server on port 8000. From the repository root run:
+
+```powershell
+docker compose up --build --wait
+docker compose ps
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/ready
+docker compose down
+```
+
+Compose enables documentation for local development. The standalone image defaults to production with documentation disabled.
