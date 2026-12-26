@@ -20,6 +20,16 @@ Build this project with the student one reviewable change at a time. Read BUILD_
 - Exclude practice assessments, voice interviews, scheduling, automatic applications, in-app messaging and placement-cell dashboards.
 - Never commit credentials, session cookies, signed URLs, raw portal pages, personal resumes, student identifiers, private interview records or sensitive logs. Use synthetic or approved redacted fixtures. Validate privacy before the first push.
 
+## Graceful fallback and error handling
+
+Every feature must define and test its failure and recovery paths before acceptance. Apply these rules to the layers the feature touches, including the extension and private web interface. Use the simplest handling that protects the student's work.
+
+- Backend: catch exceptions at service boundaries. Return an appropriate HTTP status and a structured error with a stable code, safe message, retryable flag and trace ID. Log the failure and recovery outcome without private payloads. Never expose stack traces to students.
+- Set timeouts and an overall deadline. Retry only safe, transient failures with capped attempts and exponential backoff. Respect provider retry delays. Reconcile uncertain writes before retrying and use idempotency keys to prevent duplicates.
+- If an agent, LLM, API or other dependency fails, keep supported results and label missing sections. If nothing usable remains, explain how to recover. Block unsafe actions when access, verification or approval is uncertain.
+- Frontend: distinguish loading, empty, offline, partial and error states. Handle rendering and asynchronous failures. End loading on success, failure, timeout or cancellation. Keep inputs and successful results visible within the authorised session. Explain what happened and offer a safe retry or alternative. Never leave a blank screen, unhandled error or endless loader.
+- Test relevant failures and recovery alongside the successful path. Verify what survives, what the student can do next and which side effects must never occur.
+
 ## Each work session
 
 1. Establish a relevant test or reproducible manual check. For a bug, show the failure first where feasible. For documentation, validate accuracy, links and absence of sensitive details.
