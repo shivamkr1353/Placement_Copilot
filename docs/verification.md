@@ -1,6 +1,6 @@
 # Readiness and verification plan
 
-Design companion to the [architecture](architecture.md). Only the local inventory below has been checked. No product, benchmark or live integration has been run.
+Design companion to the [architecture](architecture.md). The local inventory records the initial environment before backend setup. See the [README](../README.md) for current setup and checks.
 
 ## Local readiness
 
@@ -42,7 +42,7 @@ No purchase, API key or account connection is required for planning.
 
 Maintain a provenance inventory for at least 50 permitted messy examples. Record origin class, permission, redaction, transformations and content digest. Keep development examples separate from at least 50 labelled held-out cases. Split by company or drive family before tuning and check overlapping source digests. Keep restricted originals private. Label synthetic cases explicitly.
 
-Proposed files under evals/ are a versioned manifest, cases in JSON Lines, fixed permitted source snapshots, a scorer and per-revision results. Each case needs a stable ID, synthetic or approved-redacted origin, group, difficulty, input and prior revision references, permitted scope, gold fields with units, relevant passage IDs, forbidden claims, expected abstentions, expected changes and allowed writes. Have a second reviewer resolve disputed labels privately.
+The [dataset and scorer](../evals/README.md) have versioned fixtures, fixed passages and separate draft labels. Have a second reviewer resolve disputed labels privately. The [A9 result](../evals/results/a9/report.json) records the first local rules baseline, including missed fields and unsupported groups.
 
 | Proposed group | Cases | Score |
 | --- | ---: | --- |
@@ -55,9 +55,15 @@ Proposed files under evals/ are a versioned manifest, cases in JSON Lines, fixed
 | Revisions | 10 | Changed-field F1 and unnecessary refreshes |
 | Resume fit | 10 | Supported requirement matches and invented skills |
 
-The 85 cases are a coverage proposal. Report empty relevance sets as abstention tests and undefined ratios as unavailable. At A9 and P6 use the same cases, scorer and frozen evidence. Record commit, data and scorer versions, model, prompt, configuration, failures, coverage, denominators, latency and cost. Show unsupported baseline features explicitly. Compare common coverage separately. Retain a feedback-driven regression outside the held-out set.
+The 85 cases follow this distribution. Report empty relevance sets as abstention tests and undefined ratios as unavailable. At A9 and P6 use the same cases, scorer and frozen evidence. Record commit, data and scorer versions, model, prompt, configuration, failures, coverage, denominators, latency and cost. Show unsupported baseline features explicitly. Compare common coverage separately. Retain a feedback-driven regression outside the held-out set.
 
-## Synthetic fixtures to create later
+## Manual Chrome check after A9
+
+On one live job, the first scan failed to obtain temporary tab access. After switching to an explicit toolbar action, Chrome showed access and the panel captured the listing. The preview initially treated programme stages as competing durations and degree headings as pay amounts. Synthetic regression cases cover nested headings, training periods and repeated compensation cards.
+
+After the fixes, the reviewed page produced a local brief with 11 cited fields. The deadline, annual CTC and monthly stipend matched the displayed values. The personal application badge was absent. The optional document remained unread and the brief was labelled partial. This single check provides no evidence about other layouts, live attachment retrieval or student time savings. The frozen A9 results predate these reader changes.
+
+## Scoring and integration checks for later work
 
 These are test specifications only. No real participant data or measured outcomes are represented.
 

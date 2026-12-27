@@ -1,0 +1,7 @@
+services:
+  backend:
+    environment:
+      COPILOT_ENVIRONMENT: production
+      COPILOT_DOCS_ENABLED: "false"
+      COPILOT_SERVICE_TOKEN: ${COPILOT_SERVICE_TOKEN:?Provide a private service token}
+    restart: unless-stopped
