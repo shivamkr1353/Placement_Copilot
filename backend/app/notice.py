@@ -70,7 +70,7 @@ PAY_RANGE = re.compile(
 )
 
 
-def _clean_text(name: str, text: str, warnings: set[str]) -> str | None:
+def clean_text(name: str, text: str, warnings: set[str]) -> str | None:
     text = unicodedata.normalize("NFC", text)
     # Strip invisible formatting before checking for private labels or addresses.
     text = "".join(char for char in text if char.isprintable() or char.isspace())
@@ -117,7 +117,7 @@ def clean_notice(data: object) -> CleanedNotice:
         if not isinstance(value, str) or len(value) > MAX_FIELD_LENGTH:
             warnings.add(f"invalid:{name}")
             continue
-        fields[name] = _clean_text(name, value, warnings)
+        fields[name] = clean_text(name, value, warnings)
 
     try:
         notice = Notice.model_validate(fields)

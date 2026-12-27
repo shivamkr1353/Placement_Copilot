@@ -111,11 +111,16 @@ def test_method_not_allowed(api):
 
 def test_public_routes_and_openapi(caplog):
     with TestClient(
-        create_app(Settings(environment="test", docs_enabled=True))
+        create_app(Settings(environment="test", docs_enabled=True, extension_id=""))
     ) as client:
         assert client.get("/docs").status_code == 200
         schema = client.get("/openapi.json").json()
-        assert set(schema["paths"]) == {"/api/v1/health", "/api/v1/ready"}
+        assert set(schema["paths"]) == {
+            "/api/v1/health",
+            "/api/v1/ready",
+            "/api/v1/briefs",
+        }
+        assert "422" in schema["paths"]["/api/v1/briefs"]["post"]["responses"]
         assert "503" in schema["paths"]["/api/v1/ready"]["get"]["responses"]
         assert "ApiError" in schema["components"]["schemas"]
         paths = [
@@ -132,6 +137,52 @@ def test_production_hides_docs_even_with_development_defaults():
         for path in ("/docs", "/redoc", "/openapi.json", "/docs/oauth2-redirect"):
             assert client.get(path).status_code == 404
         assert client.get("/api/v1/ready").status_code == 200
+
+
+def test_production_service_auth_and_recovery(caplog):
+    from secrets import token_urlsafe
+
+    key = token_urlsafe(32)
+    payload = {
+        "approved": True,
+        "unread": False,
+        "excerpts": [
+            {"field": "company", "source": "page", "line": 1, "text": "Demo employer"}
+        ],
+    }
+    with TestClient(
+        create_app(Settings(environment="production", service_token=""))
+    ) as client:
+        assert client.post("/api/v1/briefs", json=payload).status_code == 503
+    with TestClient(
+        create_app(
+            Settings(
+                environment="production",
+                service_token=key,
+                extension_id="a" * 32,
+                notion_client_id="test",
+                notion_client_secret="demo",
+            )
+        )
+    ) as client:
+        for route in ("briefs", "notion/start"):
+            response = client.post("/api/v1/" + route, json=payload)
+            assert response.status_code == 401
+            assert response.json()["code"] == "authentication_required"
+            assert response.headers["www-authenticate"] == "Bearer"
+        assert (
+            client.post(
+                "/api/v1/briefs",
+                json=payload,
+                headers={"Authorization": "Bearer wrong"},
+            ).status_code
+            == 401
+        )
+        result = client.post(
+            "/api/v1/briefs", json=payload, headers={"Authorization": "Bearer " + key}
+        )
+        assert result.status_code == 200
+    assert key not in caplog.text and "Demo employer" not in caplog.text
 
 
 def test_wrong_path_does_not_redirect_query_values(api):

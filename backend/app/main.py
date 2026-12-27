@@ -1,13 +1,17 @@
 from contextlib import asynccontextmanager
+from secrets import compare_digest
 from typing import Literal
 
-from fastapi import APIRouter, FastAPI, HTTPException
+from fastapi import APIRouter, Depends, FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from .brief import Brief, BriefRequest, build_brief
 from .config import Settings
 from .errors import ApiError, http_error, validation_error
+from .notion_routes import install as install_notion
 from .observability import RequestMiddleware, log_event
 
 
@@ -17,6 +21,21 @@ class Probe(BaseModel):
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
+    production = settings.environment == "production"
+    service_key = settings.service_token.get_secret_value().encode()
+    bearer = HTTPBearer(auto_error=False)
+
+    async def service_access(
+        credential: HTTPAuthorizationCredentials | None = Depends(bearer),
+    ):
+        if len(service_key) < 32:
+            raise HTTPException(503)
+        if not credential or not compare_digest(
+            credential.credentials.encode(), service_key
+        ):
+            raise HTTPException(401, headers={"WWW-Authenticate": "Bearer"})
+
+    private = [Depends(service_access)] if production else []
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -57,7 +76,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(503, headers={"Retry-After": "1"})
         return Probe(status="ready")
 
+    @api.post("/briefs", dependencies=private, responses={422: {"model": ApiError}})
+    def brief(body: BriefRequest) -> Brief:
+        return build_brief(body)
+
     app.include_router(api)
+    if (
+        settings.extension_id
+        and settings.notion_client_id
+        and settings.notion_client_secret.get_secret_value()
+    ):
+        install_notion(app, settings, private)
     return app
 
 

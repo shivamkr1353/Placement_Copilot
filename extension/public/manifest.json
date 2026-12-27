@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Placement Intelligence Copilot",
+  "description": "Review a single RecruitSage notice and prepare a cited brief.",
+  "version": "0.1.0",
+  "minimum_chrome_version": "120",
+  "action": { "default_title": "Review this job" },
+  "background": { "service_worker": "worker.js", "type": "module" },
+  "side_panel": { "default_path": "panel.html" },
+  "permissions": ["activeTab", "scripting", "sidePanel", "identity"],
+  "host_permissions": ["http://127.0.0.1/*"]
+}

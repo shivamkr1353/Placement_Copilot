@@ -13,6 +13,7 @@ class ApiError(BaseModel):
 
 
 MESSAGES = {
+    401: ("authentication_required", "Provide valid service credentials."),
     404: ("not_found", "Check the requested address."),
     405: ("method_not_allowed", "Use a supported request method."),
     422: ("invalid_request", "Check the required fields and their formats."),

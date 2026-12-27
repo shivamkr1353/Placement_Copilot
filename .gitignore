@@ -1,5 +1,6 @@
 # Local reference material and private pilot notes
 /local-only/
+.notion-local/
 .env
 .env.*
 !.env.example

@@ -1,0 +1,73 @@
+"""Pipe synthetic panel requests through the real API with no network listener."""
+
+import json
+import sys
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from test_notion import (
+    ORIGIN,
+    A,
+    C,
+    Settings,
+    TestClient,
+    Workspace,
+    create_app,
+    http,
+    parts,
+)
+
+
+def rehearse():
+    remote = Workspace()
+    remote.timeout = True
+    with NamedTemporaryFile(delete_on_close=False) as journal:
+        journal.close()
+        app = create_app(
+            Settings(
+                _env_file=None,
+                extension_id="a" * 32,
+                notion_client_id="fake",
+                notion_client_secret="demo-only",
+                notion_journal=journal.name,
+                environment="test",
+            )
+        )
+        app.state.notion_transport = http.MockTransport(remote)
+        with TestClient(app, headers={"Origin": ORIGIN}) as client:
+            for line in sys.stdin:
+                row = json.loads(line)
+                if row["path"] == "inspect":
+                    assert len(remote.pages[A]) == len(remote.pages[C]) == 1
+                    props = remote.pages[A][0]["properties"]
+                    if not row["final"]:
+                        assert props["deadline"]["rich_text"] == []
+                        props["notes"] = {
+                            "id": "notes",
+                            "type": "rich_text",
+                            "rich_text": parts("Keep this synthetic note"),
+                        }
+                    else:
+                        assert props["deadline"]["rich_text"] == parts("29 Dec")
+                        assert props["notes"]["rich_text"] == parts(
+                            "Keep this synthetic note"
+                        )
+                        assert len(remote.blocks) == 2
+                    print(json.dumps({"writes": len(remote.writes)}), flush=True)
+                    continue
+                response = client.post(
+                    row["path"],
+                    json=row["body"],
+                    headers={"X-Copilot-Session": row["session"]},
+                )
+                print(
+                    json.dumps(
+                        {"status": response.status_code, "json": response.json()}
+                    ),
+                    flush=True,
+                )
+
+
+if __name__ == "__main__":
+    rehearse()
