@@ -59,6 +59,9 @@ Open one stable job, include linked material and confirm the brief. A settled ca
 
 | Situation | What to do |
 | --- | --- |
+| Notion controls are missing after an extension update | Reload the existing unpacked extension in chrome://extensions, reopen its panel and scan the individual job again. Keeping the same extension ID preserves the registered redirect URI. |
+| The brief withholds company or role | Review the cited portal and document lines. Check the actual employer and whether the role headings belong to one posting. Use the official listing or an updated document and create a new brief. |
+| A preview is ready for the first live test | Check the workspace, both destinations, company, role and cycle. A preview reads the workspace. Stop there if you only want to verify the connection and mappings. |
 | No destinations or missing columns | Check access to both sources and the property types. Reconnect after changing access. |
 | A disputed deadline | Leave the existing deadline untouched. Obtain the corrected source, rescan and approve a fresh preview. |
 | Timeout or interrupted save | Use **Check save status**. Inspect verified steps. Open a fresh preview to reconcile remote values. Never manually repeat a create while its outcome is unclear. |
