@@ -11,15 +11,18 @@ export async function readJob(): Promise<Capture | null> {
     document.querySelector<HTMLElement>("[data-job-detail]") ??
     document.querySelector<HTMLElement>("main, [role=main]") ??
     document.body
+  const isLoading = (area: HTMLElement) =>
+    area.matches('[aria-busy="true"]') || !!area.querySelector('[aria-busy="true"]')
   let last = "",
     steady = 0
   for (let i = 0; i < 15; i++) {
     await new Promise((resolve) => setTimeout(resolve, 160))
     if (location.href !== start) return null
-    const current = root().innerText
+    const area = root()
+    const current = area.innerText
     steady = current === last ? steady + 1 : 0
     last = current
-    if (steady >= 4 && !root().querySelector('[aria-busy="true"]')) break
+    if (steady >= 4 && !isLoading(area)) break
   }
 
   const area = root()
@@ -128,7 +131,7 @@ export async function readJob(): Promise<Capture | null> {
   }
   const page = lines.join("\n")
   if (location.href !== start || page.length > 50000 || lines.length <= 2) return null
-  return { page, hasFile, unsettled: steady < 4 || !!area.querySelector('[aria-busy="true"]') }
+  return { page, hasFile, unsettled: steady < 4 || isLoading(area) }
 }
 
 export async function scan() {

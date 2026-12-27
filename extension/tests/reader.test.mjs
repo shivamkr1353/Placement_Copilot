@@ -41,6 +41,19 @@ test("captures one rendered job, waits for late sections and skips private text"
   assert.doesNotMatch(result.page, /Offer|Applied|secret|Private listing/)
   assert.equal(result.hasFile, false)
 })
+
+test("a job container marked busy keeps the capture unsettled", async (t) => {
+  const page = await browserPage(t)
+  const captures = await page.evaluate(async () => {
+    const area = document.querySelector("[data-job-detail]") ?? document.querySelector("main")
+    area.setAttribute("aria-busy", "true")
+    const pending = await reader.readJob()
+    area.removeAttribute("aria-busy")
+    const ready = await reader.readJob()
+    return [pending.unsettled, ready.unsettled]
+  })
+  assert.deepEqual(captures, [true, false])
+})
 test("rejects grids, ambiguous jobs and navigation", async (t) => {
   const page = await browserPage(t)
   for (const content of [
