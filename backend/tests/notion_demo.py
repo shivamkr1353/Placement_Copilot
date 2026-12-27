@@ -22,6 +22,7 @@ from test_notion import (
 def rehearse():
     remote = Workspace()
     remote.timeout = True
+    initial_block_ids = set()
     with NamedTemporaryFile(delete_on_close=False) as journal:
         journal.close()
         app = create_app(
@@ -41,7 +42,12 @@ def rehearse():
                 if row["path"] == "inspect":
                     assert len(remote.pages[A]) == len(remote.pages[C]) == 1
                     props = remote.pages[A][0]["properties"]
+                    assert props["role"]["rich_text"] == parts(
+                        "Platform Engineering and Field Engineering"
+                    )
                     if not row["final"]:
+                        initial_block_ids = {block["id"] for block in remote.blocks}
+                        assert initial_block_ids
                         assert props["deadline"]["rich_text"] == []
                         props["notes"] = {
                             "id": "notes",
@@ -49,11 +55,11 @@ def rehearse():
                             "rich_text": parts("Keep this synthetic note"),
                         }
                     else:
-                        assert props["deadline"]["rich_text"] == parts("29 Dec")
+                        assert props["deadline"]["rich_text"] == parts("29 Dec, 9 am")
                         assert props["notes"]["rich_text"] == parts(
                             "Keep this synthetic note"
                         )
-                        assert len(remote.blocks) == 2
+                        assert {block["id"] for block in remote.blocks} == initial_block_ids
                     print(json.dumps({"writes": len(remote.writes)}), flush=True)
                     continue
                 response = client.post(

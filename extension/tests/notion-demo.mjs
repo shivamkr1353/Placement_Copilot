@@ -56,8 +56,8 @@ test(
             result: target.documentIds
               ? url
               : {
-                  page: "Company: Orchid\nRole: Analyst\nRequired skills: Rust\nApply by 29 Dec\nStipend: INR 20000/month\nCompensation: 8 LPA on conversion",
-                  hasFile: false,
+                  page: "Company: Orchid\nRole: Platform Engineering and Field Engineering\nCompany Website: https://example.invalid\nRequired skills: Rust\nApply by 29 Dec, 9 am\nApply by Tue, 29 Dec · 9:00 am\nStipend: INR 20000/month\nCompensation: 8 LPA on conversion",
+                  hasFile: true,
                   unsettled: false,
                 },
           },
@@ -72,10 +72,27 @@ test(
     await page.goto("https://panel.invalid/panel.html")
     const click = (name) => page.getByRole("button", { name, exact: true }).click()
     await click("Scan job")
-    await page.getByText("Paste job text").click()
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "unmatched-tracks.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("Role 1: Platform Engineering intern\nRole 2: Design intern"),
+    })
+    await page.getByText("File included · Check all numbers.").waitFor()
+    await click("Confirm & create brief")
+    await page.getByText(/Notion preview needs a verified company and role/).waitFor()
+    assert.equal(await page.getByRole("button", { name: "Connect Notion" }).count(), 0)
     for (const final of [false, true]) {
-      await page.getByLabel("Job text").fill(final ? "Deadline: 29 Dec" : "Deadline: 27 Dec")
-      await click("Use pasted text")
+      const file = [
+        "Role 1: Platform Engineering intern",
+        "Role 2: Field Engineering intern",
+        final ? "Deadline: 29 Dec, 9 am" : "Deadline: 27 Dec, 9 am",
+      ].join("\n")
+      await page.locator('input[type="file"]').setInputFiles({
+        name: "synthetic-notice.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from(file),
+      })
+      await page.getByText("File included · Check all numbers.").waitFor()
       await click("Confirm & create brief")
       await click("Connect Notion")
       await page.getByLabel("Applications data source").selectOption({ index: 1 })
@@ -84,7 +101,7 @@ test(
       await page.getByLabel("Hiring cycle").fill("2026")
       await click("Preview Notion changes")
       await page
-        .getByText(final ? "Proposed · 29 Dec" : "Withheld · deadline", { exact: true })
+        .getByText(final ? "Proposed · 29 Dec, 9 am" : "Withheld · deadline", { exact: true })
         .waitFor()
       await click("Save to Notion")
       await page.getByText("Saved and verified in Notion.").waitFor()

@@ -213,6 +213,8 @@ function Panel() {
   }
 
   const reviewed = report && draft && !changed && !busy ? snapshot(report, draft.preview) : undefined
+  const reviewedForNotion = report && draft && !changed && !busy && !report.unread &&
+    !draft.preview.unread && !draft.job.unsettled && draft.posting
   return (
     <>
       <header>
@@ -399,10 +401,13 @@ function Panel() {
         scanning={!!busy}
         onRescan={start}
       />
-      {reviewed && draft?.posting && !reviewed.unread && !reviewed.unsettled && (
-        <NotionPanel job={draft.job} capture={draft.preview} corrections={reviewedEdits} posting={draft.posting} />
+      {reviewedForNotion && reviewed && draft && (
+        <NotionPanel job={draft.job} capture={draft.preview} corrections={reviewedEdits} posting={reviewedForNotion} />
       )}
-      {reviewed && !reviewed.unread && !reviewed.unsettled && !draft?.posting && (
+      {reviewedForNotion && !reviewed && (
+        <p className="warn">Notion preview needs a verified company and role. Check both in the brief and use the official notice to resolve differences before scanning again.</p>
+      )}
+      {reviewed && !reviewed.unread && draft && !draft.job.unsettled && !draft.posting && (
         <p className="warn">Notion needs a job with its own page address. Open the individual listing and scan again.</p>
       )}
     </>
