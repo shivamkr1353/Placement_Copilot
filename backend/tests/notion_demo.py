@@ -3,7 +3,7 @@
 import json
 import sys
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from test_notion import (
@@ -23,15 +23,14 @@ def rehearse():
     remote = Workspace()
     remote.timeout = True
     initial_block_ids = set()
-    with NamedTemporaryFile(delete_on_close=False) as journal:
-        journal.close()
+    with TemporaryDirectory(prefix="copilot-notion-demo-") as folder:
         app = create_app(
             Settings(
                 _env_file=None,
                 extension_id="a" * 32,
                 notion_client_id="fake",
                 notion_client_secret="demo-only",
-                notion_journal=journal.name,
+                notion_journal=str(Path(folder) / "receipts.sqlite3"),
                 environment="test",
             )
         )
@@ -59,7 +58,9 @@ def rehearse():
                         assert props["notes"]["rich_text"] == parts(
                             "Keep this synthetic note"
                         )
-                        assert {block["id"] for block in remote.blocks} == initial_block_ids
+                        assert {
+                            block["id"] for block in remote.blocks
+                        } == initial_block_ids
                     print(json.dumps({"writes": len(remote.writes)}), flush=True)
                     continue
                 response = client.post(
