@@ -1,7 +1,7 @@
 """Stateless, extractive briefs from explicitly reviewed evidence."""
 
-from collections import defaultdict
 import re
+from collections import defaultdict
 from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
@@ -102,11 +102,21 @@ def source_value(field: str, rows: list[Excerpt]) -> str | None:
         tracks = {
             match[1]
             for key in unique
-            if key != heading_key and (match := re.fullmatch(r"\d+:\s*(.+) intern", key))
+            if key != heading_key
+            and (match := re.fullmatch(r"\d+:\s*(.+) intern", key))
         }
-        if len(names) == 2 and names == tracks and all(
-            row.source == ("page" if row.text.casefold().rstrip(".").strip() == heading_key else "file")
-            for row in rows
+        if (
+            len(names) == 2
+            and names == tracks
+            and all(
+                row.source
+                == (
+                    "page"
+                    if row.text.casefold().rstrip(".").strip() == heading_key
+                    else "file"
+                )
+                for row in rows
+            )
         ):
             return heading
     if field not in MULTI and len(unique) > 1:
