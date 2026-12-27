@@ -103,6 +103,15 @@ test(
       await page
         .getByText(final ? "Proposed · 29 Dec, 9 am" : "Withheld · deadline", { exact: true })
         .waitFor()
+      const expected = { applications: Number(final), companies: Number(final), writes: final ? 3 : 0 }
+      assert.deepEqual(await send({ path: "counts" }), expected)
+      if (!final) {
+        await click("Decline")
+        await page.getByText("Declined. Nothing was written.").waitFor()
+        assert.deepEqual(await send({ path: "counts" }), expected)
+        await click("Preview Notion changes")
+        await page.getByText("Withheld · deadline", { exact: true }).waitFor()
+      }
       await click("Save to Notion")
       await page.getByText("Saved and verified in Notion.").waitFor()
       await click("Disconnect")

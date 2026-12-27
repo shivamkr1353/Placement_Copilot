@@ -38,6 +38,18 @@ def rehearse():
         with TestClient(app, headers={"Origin": ORIGIN}) as client:
             for line in sys.stdin:
                 row = json.loads(line)
+                if row["path"] == "counts":
+                    print(
+                        json.dumps(
+                            {
+                                "applications": len(remote.pages[A]),
+                                "companies": len(remote.pages[C]),
+                                "writes": len(remote.writes),
+                            }
+                        ),
+                        flush=True,
+                    )
+                    continue
                 if row["path"] == "inspect":
                     assert len(remote.pages[A]) == len(remote.pages[C]) == 1
                     props = remote.pages[A][0]["properties"]
