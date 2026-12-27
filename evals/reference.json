@@ -1,0 +1,6 @@
+{
+  "input": {"passages": {"page": "Apply by 11 Oct, 17:00 IST"}},
+  "label": {"fields": {"deadline": "11 Oct, 17:00 IST"}, "evidence": ["page"]},
+  "correct": {"fields": {"deadline": "11 Oct, 17:00 IST"}, "evidence": ["page"]},
+  "wrong": {"fields": {"deadline": "12 Oct, 17:00 IST"}, "evidence": ["page"]}
+}
