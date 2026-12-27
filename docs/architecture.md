@@ -1,5 +1,7 @@
 # Proposed architecture for one campus job
 
+For the running Chrome, FastAPI and Notion components, see the [current system diagram](handover.md#what-works-locally). The database, queue and worker below describe a future deployment.
+
 This design supersedes earlier tracker proposals. It does not authorise implementation. Start with one API and add one worker when research becomes asynchronous. Six agents share that worker and its budgets, avoiding six deployments.
 
 ~~~text

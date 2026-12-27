@@ -18,7 +18,7 @@ node --test tests/notion-demo.mjs
 
 The last command runs the built panel in headless Chrome and routes its requests through a Python FastAPI test client. It uses a synthetic listing, simulated Chrome identity and tab APIs, and an in-memory Notion simulator with a temporary SQLite journal. No server port or provider key is needed.
 
-The initial page gives 29 Dec and a pasted notice gives 27 Dec. The preview withholds the deadline. The test approves only the remaining content, simulates a lost page-creation response and checks the resulting page count. It then adds a synthetic personal note, changes the notice to 29 Dec and approves the new preview. The final checks require one company page, one application, the corrected deadline and the untouched note.
+The automated test first supplies a file with an unmatched role. After both tracks match, the page gives 29 Dec at 9 am and the file gives 27 Dec at 9 am. The preview withholds the deadline. The first decline leaves the simulator empty. The test approves only the remaining content, simulates a lost page-creation response and checks the resulting page count. It then adds a synthetic personal note, changes the notice to 29 Dec and approves the new preview. The final checks require one company page, one application, the corrected deadline and the untouched note.
 
 ## Configure an optional live check
 

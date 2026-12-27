@@ -1,5 +1,7 @@
 # Synthetic evaluation data
 
+[Read the evaluation report](REPORT.md) for coverage, version comparisons and failure cases.
+
 All examples and draft labels were AI-authored for this project. They contain no student records, actual job postings or live search results. Names and first-person statements are fictional. The labels need independent review before using scores as evidence.
 
 ## Keep development and evaluation separate

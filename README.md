@@ -1,135 +1,98 @@
 # Placement Intelligence Copilot
 
-**Local prototype.** A Chrome side panel captures one job for review. FastAPI turns the approved excerpts into a source-backed brief using rules. The page-only workflow has been checked on one live RecruitSage listing.
+[![Build and tests](https://github.com/shivamkr1353/Placement_Copilot/actions/workflows/backend.yml/badge.svg?branch=main)](https://github.com/shivamkr1353/Placement_Copilot/actions/workflows/backend.yml)
 
-Start with the [handover, demo and recovery guide](docs/handover.md). The project runs locally. Live Notion, cloud deployment and a participant demonstration remain unverified.
+A student opens a campus job. The listing says **29 Dec**, the attachment says **27 Dec**, and the student needs to save the role today. Copilot shows both sources, leaves the disputed date out of the tracker, and asks for fresh approval when a corrected notice arrives.
 
-The project explores whether students can spend less time researching a campus job while keeping deadlines, eligibility and pay traceable to their sources.
+**[Watch the two-minute demo](docs/demo/placement-copilot.mp4)** · [Run it locally](#run-the-rehearsal) · [Case study](docs/case-study.md) · [Evaluation](evals/REPORT.md) · [FDE submission guide](docs/submission.md)
 
-The current brief stays in memory unless you save a private report. The extension can compare two saved reports offline and check a revised listing on request.
+[![The Chrome panel cites two conflicting application deadlines in a synthetic job. The simulated tracker is still empty.](docs/demo/deadline-conflict.png)](docs/demo/placement-copilot.mp4)
 
-The [local alumni preview](docs/alumni.md) offers prefilled LinkedIn searches and a private draft. Optional public search adapters have been tested with simulated responses. This preview runs separately from the extension.
+*The recording uses the built Chrome panel, local FastAPI service, synthetic listings and a simulated Notion workspace. Download the MP4 if GitHub shows a file page.*
 
-The mentor selected Notion for the external integration. The [Notion setup and rehearsal](docs/notion.md) covers the optional OAuth connection, read-only preview, explicit approval and recovery. The panel and API have been tested together with a simulated workspace. Live authorization, live writes and usefulness to students remain unverified.
+## What students need to decide
 
-## Discovery
+For one RecruitSage job, a student has to reconcile the notice and job description, distinguish a monthly stipend from pay conditional on conversion, and decide what to prepare. When the notice changes, a tracker can silently go stale.
 
-1. Read the [problem statement](docs/discovery/problem-statement.md) for the assumptions to test.
-2. Use the [interview template](docs/discovery/interview-template.md) to observe a recent application.
-3. Follow the [baseline checklist](docs/discovery/baseline-measurement.md) to time the manual task and check accuracy.
+Two discovery accounts informed the [problem statement](docs/discovery/problem-statement.md). The agreed measure is **median minutes saved per student** on paired research tasks, subject to the same factual checks. A paired pilot is still needed. [Discovery record](docs/discovery/validation.md) · [Timing protocol](docs/discovery/baseline-measurement.md)
 
-Keep completed forms and private materials out of Git. No pilot results are available yet.
+## From listing to approved update
 
-The [discovery record](docs/discovery/validation.md) separates reported experience from measured outcomes. See the [system design](docs/architecture.md) and [verification plan](docs/verification.md) for the proposed product.
+```mermaid
+flowchart LR
+    job["One job + optional file"] --> review["Student reviews excerpts"]
+    review --> brief["Local API checks evidence"]
+    brief --> private["Private fit and comparison"]
+    brief --> gate{"Verified employer and role?"}
+    gate -->|No| check["Review the sources"]
+    gate -->|Yes| preview["Preview mapped Notion fields"]
+    preview -->|Decline| stop["No write"]
+    preview -->|Approve| save["Recheck, save and read back"]
+    classDef human fill:#fff1cc,stroke:#92620c,color:#38280b
+    classDef local fill:#e2f4ed,stroke:#157359,color:#113f36
+    classDef remote fill:#e3edff,stroke:#36568d,color:#172f58
+    class review,check,preview human
+    class job,brief,private,gate,stop local
+    class save remote
+```
 
-The [synthetic evaluation dataset](evals/README.md) contains 50 development notices and 85 evaluation cases. The [A9 baseline](evals/results/a9/report.json) and [T4 checkpoint](evals/results/t4/report.json) produced identical predictions on 25 cases. Field F1 was 0.4889 across 15 notices. Conflict detection F1 was 0.8333 across 10 cases. The scorer run did not cover the other 60 cases. Draft labels need independent review. These offline checks do not measure student time savings or live portal accuracy.
+| Student action | What Copilot does | Where to inspect it |
+| --- | --- | --- |
+| Scan one listing | Reads loaded sections below the fold. Offers a file or paste fallback for an inaccessible job description. | [Reader](extension/src/reader.ts) · [Document tests](extension/tests/document.test.mjs) |
+| Check a claim | Keeps source line numbers and corrections. Withholds disputed fields. | [Extraction](extension/src/evidence.ts) · [Verification](backend/app/brief.py) |
+| Compare roles | Matches selected resume lines locally and encrypts saved reports in the browser profile. A rescan proposes a replacement. | [Private fit](extension/src/fit.ts) · [Report tests](extension/tests/reports.test.mjs) |
+| Save to Notion | Shows the workspace, mapped properties and proposed changes. Rechecks approval and reconciles uncertain writes. | [OAuth and preview](docs/notion.md) · [Write tests](backend/tests/test_notion.py) |
 
-## Run the backend on Windows
+### Where AI enters the workflow
 
-From the repository root with Python 3.13 and uv installed, run in PowerShell.
+The browser brief uses extraction rules and schema validation. The resume check matches literal skill evidence. Both run without a model key. These choices keep a disputed deadline traceable to its source, but rules miss unfamiliar wording.
+
+The separate [research coordinator](backend/app/research.py) combines permitted campus, interview and business evidence. In the [alumni preview](docs/alumni.md), an optional model can propose a permitted role synonym after an empty search. Code bounds the calls and controls permissions. Provider tests use simulated responses. The extension does not run these research branches automatically.
+
+## Measured results
+
+Both saved checkpoints scored **25 of 85** labelled synthetic cases. The same eight cases passed every check at both checkpoints. The remaining 60 cases have no predictions from this runner.
+
+| Measure | A9 baseline | T4 checkpoint |
+| --- | ---: | ---: |
+| Notice field F1 across 15 notices | 0.4889 | 0.4889 |
+| Conflict F1 across 10 cases | 0.8333 | 0.8333 |
+| Exact cases, including source checks | 8/25 | 8/25 |
+
+The scorer found one missed conflict and one false alarm at each checkpoint. The [evaluation report](evals/REPORT.md) explains the failures, label quality and the latest reproduction. The [case study](docs/case-study.md) follows a separate real capture issue through its synthetic regression test.
+
+## Run the rehearsal
+
+Use Python 3.13, uv, Node.js 22.17 and desktop Chrome. From a fresh checkout in PowerShell, run the following commands. The rehearsal supplies its own FastAPI test client and simulated workspace.
 
 ```powershell
 Set-Location backend
 uv sync --locked
-uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
+Set-Location ../extension
+npm.cmd ci --no-audit --no-fund
+npm.cmd run build
+node --test --test-reporter=dot tests/notion-demo.mjs
 ```
 
-Open [Swagger UI](http://127.0.0.1:8000/docs) or [OpenAPI JSON](http://127.0.0.1:8000/openapi.json). Stop with Ctrl+C. The app logs route templates and request IDs. Keep Uvicorn access logging off to avoid recording raw URLs.
-
-Defaults work without a file. For overrides, copy [backend/.env.example](backend/.env.example) to `backend/.env` if absent. Process variables take precedence. Set `COPILOT_ENVIRONMENT` to development, test or production, `COPILOT_DOCS_ENABLED` to true or false and `COPILOT_REQUEST_TIMEOUT_SECONDS` to a positive number up to 120. Production always disables documentation. Use the exact paths below without trailing slashes. Restart after changes.
-
-In another PowerShell window, check the running service.
-
-```powershell
-Invoke-RestMethod http://127.0.0.1:8000/api/v1/health
-Invoke-RestMethod http://127.0.0.1:8000/api/v1/ready
-curl.exe -i http://127.0.0.1:8000/missing
-```
-
-Health returns 200 with `ok` if the process responds. Readiness returns 200 with `ready` after startup or 503 while unavailable. It does not check optional external services.
+A single dot and exit code 0 mean the browser test passed. It checks a mismatched role, a declined preview, a lost create response and a corrected notice. It verifies one application, one company page and a preserved personal note. [Browser steps](extension/tests/notion-demo.mjs) · [Workspace checks](backend/tests/notion_demo.py)
 
 ## Try the Chrome side panel
 
-Leave the local backend running. From the repository root in another PowerShell window, use Node 22.17 and desktop Chrome.
+After the build, run the local API from the repository root in a second PowerShell window.
 
 ```powershell
-Set-Location extension
-npm.cmd ci
-npm.cmd test
+Set-Location backend
+uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-The test command builds the unpacked extension and runs synthetic checks. For a build alone use `npm.cmd run build`.
+1. Check [readiness](http://127.0.0.1:8000/api/v1/ready). In `chrome://extensions`, enable Developer mode and load `extension/dist` unpacked.
+2. Open an authorised [RecruitSage](https://recruit.thapar.edu/) job. Click the extension icon, select **Scan job**, review the excerpts and choose **Confirm & create brief**.
+3. To try a real workspace, follow the [Notion configuration guide](docs/notion.md). Check the two destinations and stop at **Preview Notion changes** to inspect the proposal.
 
-1. Open `chrome://extensions`, enable Developer mode and choose **Load unpacked**. Select `extension/dist`. Reload the extension after rebuilding.
-2. Open one job at [RecruitSage](https://recruit.thapar.edu/), expand its sections, click the extension icon and select **Scan job**. A jobs grid should be rejected. If the reader cannot identify a single job, it stops.
-3. Review the page alone or choose **Read View link**. The optional request accepts a direct, same-origin text or PDF link without credentials, redirects or query parameters. For restricted links, select a permitted local file or paste the text. The limits are 2 MB, 20 PDF pages and 50,000 characters per source. Scanned images require manual transcription.
-4. Check each excerpt against the notice and remove private material at the source before scanning. Edits preserve originals. Discard a preview containing sensitive text. **Confirm & create brief** sends the reviewed excerpts and corrections to `POST /api/v1/briefs` on loopback. Conflicts stay visible with their citations and no decided value.
-5. If the brief has a verified required skills list, select **Compare resume lines**. Paste up to 12,000 characters of relevant experience without identifiers and select **Check evidence**. Use this separate input only. The job document and job text controls above are for notices and their contents can be submitted with the brief.
+[Full setup and troubleshooting](docs/local-setup.md) · [Architecture and runbook](docs/handover.md) · [Test workflow](.github/workflows/backend.yml)
 
-The comparison runs locally, even offline. It looks for literal skill names in sentences describing work and can miss synonyms or misunderstand context. Check the suggested line numbers against the lines you pasted. An unmatched skill means the excerpt lacked clear evidence. The input clears after comparison. **Clear private fit**, switching tabs or changing the brief removes the private results. Use a separate browser profile on shared devices. This prototype has no authenticated student accounts.
+## Scope and release status
 
-### Save and compare two roles
+This is a local prototype. GitHub Actions runs the browser rehearsal, backend tests and Docker readiness check. Live Notion consent and write-back, authenticated cloud access and student impact still need verification. The mentor selected Notion. Whether students already use it for this task remains open.
 
-Under **Private reports**, choose **Open saved reports**. Set a unique passphrase of at least 12 characters, then select **Save this report**. The first save creates an encrypted collection in the extension's local storage for this Chrome profile. Keep the passphrase safe. There is no recovery, account sync or backup. Clearing extension data or removing the extension can erase the collection.
-
-Use **Discard & start over** to leave the current preview and scan the second job. Previously saved reports remain available. Unlock again after switching tabs. Save the second brief, then choose two different reports. Shared required skills use exact case-insensitive terms with a citation for each job. Stipend and compensation retain their original units and conditions. Missing or disputed amounts are never counted as zero.
-
-Only supported brief fields and their source references are saved. A verified employer and role are required. Unread documents are flagged. Resume comparisons and unsupported corrections stay out. Use **Lock reports** before stepping away and discard any active job preview separately. No Notion write is performed.
-
-### Check a revised notice
-
-Open the original job and expand the details. Unlock the collection, select the saved role as **Report A** and choose **Rescan report A**. Include the same document sources, review the capture and select **Confirm & create brief**. The panel compares cited values and ignores case, extra whitespace, trailing periods and line number changes. Check **Saved** and **Rescan** for any changed fields.
-
-New reports include a fingerprint of the job URL path. The path can be shared by multiple listings and older reports lack a fingerprint. Verify the posting and placement cycle yourself before approving **Review replacement**. Approval replaces only the selected encrypted snapshot. There is no version history. Choose **Keep saved version** to leave it as is.
-
-If the read fails or evidence is missing, disputed or incomplete, freshness remains unknown. The saved facts stay available. Reopen the original listing, restore any missing sources and choose **Retry rescan**. A missing field is never treated as a confirmed deletion.
-5. If submission fails, keep the original tab and panel open, restore connectivity or restart the backend and retry. Closing the panel loses the draft. There is no external save.
-
-The reader uses the active tab after a toolbar click. If Chrome requests temporary tab access, click the extension icon while viewing the job and scan again. Automated browser tests use synthetic pages and simulated Chrome extension APIs. The reader cannot see unloaded sections. Line numbers refer to extracted text, and the rules may miss or misclassify facts. Check dates and conditions manually.
-
-### Error contract
-
-The missing route returns 404. Example body with a placeholder ID:
-
-```json
-{"code":"not_found","message":"Check the requested address.","retryable":false,"traceId":"<request-id>"}
-```
-
-Match `traceId` to the response's `X-Request-ID` and the log's `request_id`. Use `code` for UI decisions and `message` for display. End loading and keep edits. Correct invalid input (422) or a wrong method (405). For a retryable read (503 or 504), offer retry and respect Retry-After when present. For unexpected errors (500), display the request ID for support. Never replay an uncertain write automatically.
-
-### Clean a notice locally
-
-Run this synthetic example from `backend` in PowerShell.
-
-```powershell
-uv run --locked python -c "from app.notice import clean_notice; print(clean_notice(dict(source='page', company='Example Labs', role='Data Intern', deadline='19 Aug', stipend='INR 20000-25000/month', account_id='synthetic')).model_dump_json(exclude_none=True))"
-```
-
-Pass one job's separated fields to `clean_notice`, never a raw portal page. Use `page`, `file` or `paste` for the source. The function cleans spacing and preserves date precision, pay ranges, eligibility wording and conditional terms as text. Missing values and placeholders such as TBD become null. It does not infer amounts or validate calendar dates.
-
-Unexpected keys are dropped. Recognised private lines and personal badges are removed, and common email addresses, phone numbers and web links are masked. Check `warnings` for `ignored_fields`, `redacted` or `invalid:<field>`. Non-text or oversized optional fields (over 50,000 characters) are omitted. Missing or invalid source, company or role raises `NoticeError` with code `invalid_notice`. Correct the input before retrying.
-
-Pattern matching cannot reliably identify every name, identifier or contact format. Inspect results before sharing. Use only synthetic or approved redacted test inputs.
-
-### Tests and lint
-
-Run from `backend` without starting a server.
-
-```powershell
-uv run --locked ruff check .
-uv run --locked ruff format --check .
-uv run --locked pytest -q
-```
-
-### Docker alternative
-
-With Docker Desktop running Linux containers, stop any local server on port 8000. From the repository root run:
-
-```powershell
-docker compose up --build --wait
-docker compose ps
-Invoke-RestMethod http://127.0.0.1:8000/api/v1/ready
-docker compose down
-```
-
-Compose enables documentation for local development. The standalone image defaults to production with documentation disabled and requires a service bearer token for private endpoints. See the [production runbook](docs/handover.md#production-and-rollback). The [CI workflow](.github/workflows/backend.yml) defines lint, format, test, synthetic rehearsal, container build and readiness checks for pushes and pull requests.
+Source documents can contain sensitive information. Review each excerpt before submission. Resume evidence belongs in the private fit control. If a save times out, use **Check save status** before considering a retry. [Recovery guide](docs/notion.md#recovery-and-limits) · [Submission evidence and gaps](docs/submission.md)

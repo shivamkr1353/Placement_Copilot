@@ -25,14 +25,14 @@ The research coordinator is a separate Python workflow. It supports authorized c
 
 ## Two-minute synthetic demonstration
 
-Follow the [clean setup](../README.md#try-the-chrome-side-panel) and [rehearsal instructions](notion.md#run-the-rehearsal-without-an-oauth-app). These are suggested presentation timings. Setup speed and student task time have not been measured here.
+Watch the [recorded walkthrough](demo/placement-copilot.mp4) or run the [automated rehearsal](notion.md#run-the-rehearsal-without-an-oauth-app). The video uses pasted text. The test uses a file and adds a two-track identity check and a decline. The [setup measurement](submission.md#clean-setup-check) covers installation through rehearsal. Student task time still requires a pilot.
 
 | Time | Show | Check |
 | --- | --- | --- |
-| 0–30 seconds | Open [the rehearsal](../extension/tests/notion-demo.mjs) and point out the synthetic listing with 29 Dec, an internship stipend and conditional annual pay. | The page and pasted attachment have separate citations. |
-| 30–60 seconds | Run `node --test tests/notion-demo.mjs` from `extension`. | The panel receives 27 Dec from the second source. The disputed deadline is withheld from the first save. |
-| 60–90 seconds | Explain the simulated timeout and the [workspace assertions](../backend/tests/notion_demo.py). | Read-back confirms the company page exists before another create can occur. |
-| 90–120 seconds | Show the corrected date and second approval. | The test checks one application, one company page, the new deadline and the original student note. |
+| 0–30 seconds | Compare the 29 Dec listing with the 27 Dec pasted notice. | Both citations remain visible and the deadline is withheld. |
+| 30–60 seconds | Check resume evidence, save an encrypted report and review the first proposed changes. | The simulator is empty before approval. |
+| 60–90 seconds | Watch the first approval, simulated timeout, corrected source and revised preview. | The [workspace checks](../backend/tests/notion_demo.py) verify one application and one company page. |
+| 90–120 seconds | Check the saved date and personal note, compare two roles and rescan. | The later 31 Dec proposal leaves the approved 29 Dec value in place. |
 
 This is an automated case study with simulated Chrome tab and OAuth APIs and a simulated Notion provider. It cannot establish that a real student liked the workflow or that Notion was already in use.
 
@@ -71,7 +71,7 @@ For a partial research run retain successful branches and request one retry with
 
 ## Production and rollback
 
-The [Compose override](../compose.production.yaml) is a single-service staging configuration. It retains the loopback binding. Docker and cloud execution have not been verified here. Keep the extension on its local development backend. It does not contain the service credential or a cloud endpoint.
+The [Compose override](../compose.production.yaml) is a single-service staging configuration. It retains the loopback binding. The [CI smoke test](https://github.com/shivamkr1353/Placement_Copilot/actions/runs/52148252433) verified the default Docker configuration. Cloud deployment and the production override remain unverified. Keep the extension on its local development backend. It does not contain the service credential or a cloud endpoint.
 
 1. Supply a unique, high-entropy `COPILOT_SERVICE_TOKEN` of at least 32 bytes from the deployment secret manager. Keep it out of source, shell history, screenshots, CI output and browser bundles. Limit access to the Docker host. Use a TLS access gateway before considering network exposure.
 2. Build a candidate from a reviewed revision. Keep the last working image tag and its configuration. Run `docker compose -f compose.yaml -f compose.production.yaml up --build --wait` in a controlled environment. The override requires the token. Production disables API documentation and rejects private operations without valid [bearer authorization](https://fastapi.tiangolo.com/reference/security/).
@@ -82,6 +82,6 @@ This is service authentication for a trusted caller. Multi-student hosted identi
 
 ## Evidence still needed
 
-The [discovery record](discovery/validation.md) covers two earlier accounts. The mentor selected Notion. No T5 demonstration, subsequent student pilot, feedback-driven fix, paired timing or participant confirmation was collected in this session. Keep those evidence fields open. Do not substitute the automated rehearsal. The next evaluation priority is a controlled OAuth and save check using synthetic material.
+The [discovery record](discovery/validation.md) covers two earlier accounts. The mentor selected Notion. The [case study](case-study.md) records owner feedback. A participant demonstration, paired trial and confirmation of use remain open. The next evaluation priority is a controlled OAuth and save check using synthetic material.
 
 Codex assisted with implementation, tests, the synthetic rehearsal and these notes. The local encrypted collection, two-source Notion design and conservative recovery rules are implementation choices for review. No student endorsement is implied.
