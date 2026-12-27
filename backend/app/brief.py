@@ -100,14 +100,15 @@ def source_value(field: str, rows: list[Excerpt]) -> str | None:
         heading_key = heading.casefold().rstrip(".").strip()
         names = set(heading_key.split(" and "))
         tracks = {
-            match[1]
+            (match[1], match[2])
             for key in unique
             if key != heading_key
-            and (match := re.fullmatch(r"\d+:\s*(.+) intern", key))
+            and (match := re.fullmatch(r"([12]):\s*(.+) intern", key))
         }
         if (
             len(names) == 2
-            and names == tracks
+            and {number for number, _ in tracks} == {"1", "2"}
+            and names == {name for _, name in tracks}
             and all(
                 row.source
                 == (

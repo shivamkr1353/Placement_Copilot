@@ -24,6 +24,14 @@ test("listing metadata and two matching internship tracks preserve the job headi
   }
 })
 
+test("duplicate track numbers keep the role disputed", () => {
+  const { groups } = merge({
+    page: "Company: Example Labs\nRole: Platform Engineering and Field Engineering",
+    file: "Role 1: Platform Engineering intern\nRole 1: Field Engineering intern",
+  })
+  assert.equal(groups.find((group) => group.field === "role").disputed, true)
+})
+
 test("one clause keeps two citations, deadlines and eligibility stay disputed", () => {
   const { groups, excerpts } = merge({
     page: "Company: Wax Ocean\nRole: Designer\nOffer\nAccount ID: secret\nApply by 10 June\nSkills: Figma\nMinimum CGPA\n7",

@@ -34,8 +34,10 @@ def test_equivalent_deadlines_and_matching_tracks_are_verified(client):
     assert len(verified["deadline"]["citations"]) == 2
 
     payload["excerpts"][-1]["text"] = "Mon, 28 Dec · 9:30 am"
+    payload["excerpts"][2]["text"] = "1: Field Engineering intern"
     response = client.post("/api/v1/briefs", json=payload)
     assert response.json()["verification"]["deadline"]["status"] == "conflicting"
+    assert response.json()["verification"]["role"]["status"] == "conflicting"
 
 
 def test_reviewed_brief_withholds_conflict_and_keeps_both_sources(client, caplog):

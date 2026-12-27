@@ -234,8 +234,11 @@ export function merge(passages: Passages) {
   if (role?.disputed) {
     const [heading, ...tracks] = role.clauses
     const names = heading.text.toLowerCase().split(/\s+and\s+/)
-    const matches = tracks.map((track) => /^\d+:\s*(.+) intern$/i.exec(track.text)?.[1].toLowerCase())
+    const entries = tracks.map((track) => /^([12]):\s*(.+) intern$/i.exec(track.text))
+    const numbers = new Set(entries.map((entry) => entry?.[1]))
+    const matches = entries.map((entry) => entry?.[2].toLowerCase())
     if (names.length === 2 && matches.length === 2 && new Set(names).size === 2 &&
+        numbers.has("1") && numbers.has("2") &&
         names.every((name) => matches.includes(name)) &&
         heading.references.every((ref) => ref.source === "page") &&
         tracks.every((track) => track.references.every((ref) => ref.source === "file"))) {
