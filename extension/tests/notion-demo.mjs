@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import { createInterface } from "node:readline"
 import { spawn } from "node:child_process"
 import { readFile } from "node:fs/promises"
+import { once } from "node:events"
 import { browserPage } from "./browser.mjs"
 
 test(
@@ -18,7 +19,13 @@ test(
       stdio: ["pipe", "pipe", "inherit"],
     })
     t.after(() => server.stdin.end())
+    await once(server, "spawn")
     const lines = createInterface({ input: server.stdout })[Symbol.asyncIterator]()
+    // Cold imports should finish before the panel starts its request deadline.
+    const startupTimer = setTimeout(() => server.kill(), 15000)
+    const startup = await lines.next().finally(() => clearTimeout(startupTimer))
+    assert.equal(startup.done, false, "The local simulator exited before startup")
+    assert.deepEqual(JSON.parse(startup.value), { ready: true })
     function send(data) {
       server.stdin.write(JSON.stringify(data) + "\n")
       return lines.next().then(({ value }) => JSON.parse(value))

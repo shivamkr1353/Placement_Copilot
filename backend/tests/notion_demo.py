@@ -36,6 +36,7 @@ def rehearse():
         )
         app.state.notion_transport = http.MockTransport(remote)
         with TestClient(app, headers={"Origin": ORIGIN}) as client:
+            print(json.dumps({"ready": True}), flush=True)
             for line in sys.stdin:
                 row = json.loads(line)
                 if row["path"] == "counts":
