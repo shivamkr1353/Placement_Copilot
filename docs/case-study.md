@@ -1,8 +1,8 @@
-# Case study · One job, two deadlines
+# Case study · Comparing roles and tracking a revised posting
 
 **User and task.** A student researching a campus role needs one saved brief that answers when to apply, what to prepare and which pay terms depend on conversion. Checking a page and an attached notice takes time. A copied date can become stale after a correction.
 
-**Discovery.** Two students described their workflows in writing. The interviewer timed the manual tasks. The project recorded a 14/16 problem score and selected median minutes saved with factual accuracy preserved. The original timing started at portal entry. The paired trial starts at the job detail page, so both methods need fresh measurements. [Discovery decision](discovery/validation.md) · [Paired protocol](discovery/baseline-measurement.md)
+**Discovery.** Two students described their workflows in writing. The interviewer timed the manual tasks. The agreed measure is median minutes saved while maintaining factual accuracy. The original timing started at portal entry. The paired trial starts at the job detail page, so both methods need fresh measurements. [Discovery decision](discovery/validation.md) · [Paired protocol](discovery/baseline-measurement.md)
 
 **Design decision.** Keep source citations beside the extracted facts. The student can inspect a partial brief locally. A missing employer or role blocks an external update because the destination could be wrong. A disputed deadline can be omitted while the verified fields proceed. A second approval is required for a correction.
 
@@ -28,8 +28,10 @@ The revised parser caught the duplicate track number while keeping the valid com
 
 ## What the demonstration establishes
 
+[![A synthetic page and a second notice give different dates for one job](demo/deadline-conflict.png)](demo/placement-copilot.mp4)
+
 The [two-minute recording](demo/placement-copilot.mp4) follows a synthetic analyst job. The portal says 29 Dec and the pasted notice says 27 Dec. The simulated tracker receives an approved save with the deadline withheld. A later notice agrees on 29 Dec. After another approval, the simulator returns one application, one company page and the original personal note.
 
 ![The simulator reads back the corrected 29 Dec deadline and the student's synthetic portfolio note on one application.](demo/verified-update.png)
 
-**Result and next check.** Both historical evaluation runs matched 8 of 25 cases exactly. The current replay reproduced that result. Next, verify a preview in a controlled workspace and observe a consenting student complete the matched manual and assisted tasks. Record errors and failed saves alongside elapsed time. [Evaluation report](../evals/REPORT.md) · [Evidence index](submission.md)
+**Result and next check.** Both historical evaluation runs matched 8 of 25 cases exactly. The current replay reproduced that result. Next, verify a preview in a controlled workspace and observe a consenting student complete the matched manual and assisted tasks. Record errors and failed saves alongside elapsed time. [Evaluation report](../evals/REPORT.md) · [Research protocol](discovery/baseline-measurement.md)

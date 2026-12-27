@@ -109,3 +109,9 @@ docker compose down
 ```
 
 Compose enables documentation for local development. The standalone image defaults to production with documentation disabled and requires a service bearer token for private endpoints. See the [production runbook](handover.md#production-and-rollback). The [CI workflow](../.github/workflows/backend.yml) defines lint, format, test, synthetic rehearsal, container build and readiness checks for pushes and pull requests.
+
+## Clean setup check
+
+A Windows run took **30.194 seconds** from extracting a tracked project archive through a passing synthetic rehearsal. It used the 24c3a3b archive with the [simulator readiness change](https://github.com/shivamkr1353/Placement_Copilot/commit/e4092b7), a new virtual environment, locked dependency installation, extension build and headless Chrome. Python, uv, Node, Chrome and local package caches were already available. Cloning, installing prerequisites, loading the unpacked extension manually and authorising a workspace were outside the timer.
+
+The initial trial timed out waiting for the first brief. An immediate retry passed. The [simulator](../backend/tests/notion_demo.py) now reports startup explicitly and the [test](../extension/tests/notion-demo.mjs) waits for it before opening the browser. The original timeout cause remains unconfirmed.

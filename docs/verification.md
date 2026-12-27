@@ -1,32 +1,8 @@
-# Readiness and verification plan
+# Verifying Placement Copilot
 
-Design companion to the [architecture](architecture.md). The local inventory records the initial environment before backend setup. See the [README](../README.md) for current setup and checks.
+Use the [local setup guide](local-setup.md) to build the Chrome panel and start FastAPI. The [test workflow](../.github/workflows/backend.yml) runs the browser suite, simulated Notion rehearsal, API checks and a container readiness check. See the [evaluation report](../evals/REPORT.md) for measured extraction quality.
 
-## Local readiness
-
-| Check | Result and consequence |
-| --- | --- |
-| Git, Python, uv | Git 2.47.1, Python 3.13.1 and uv 0.9.26 available. No project lock or isolated environment yet. |
-| Python imports | FastAPI 0.135.3, Pydantic 2.12.5, Uvicorn 0.43.0, HTTPX 0.28.1, pytest 9.1.1 and LangGraph 1.1.6 imported together. pip check reported no broken requirements. |
-| Browser | Chrome executable found. Node 22.17.0 and npm 10.2.5 available. React, TypeScript and Chrome types did not resolve locally. No extension build tested. |
-| Storage and containers | docker, psql and redis-server absent from PATH. Python Redis client, psycopg and pgvector absent from the inspected environment. Server availability unknown. |
-
-Recheck with the following commands from the project root in PowerShell.
-
-~~~powershell
-git --version
-python --version
-uv --version
-python -m pip check
-python -c "import fastapi, pydantic, uvicorn, httpx, pytest, langgraph.graph"
-node --version
-npm.cmd --version
-Get-Command docker,psql,redis-server,tsc -ErrorAction SilentlyContinue
-~~~
-
-After the discovery gate, A1 should isolate Python 3.13, resolve and lock only FastAPI, Pydantic, Uvicorn and smoke-test dependencies. Verify a clean install and a local HTTP smoke test in CI. Imports alone do not verify framework interoperability. Before A5 check the chosen build tool's Node engine range, lock compatible React and type packages, compile and load unpacked. Before R1 test the database driver, server and vector extension together. Before R5 test worker restart with the selected queue and Redis versions. Avoid installing future dependencies early.
-
-## External access by milestone
+## External access
 
 | Need | Access and fallback |
 | --- | --- |
@@ -36,11 +12,11 @@ After the discovery gate, A1 should isolate Python 3.13, resolve and lock only F
 | Student accounts and Notion | Separate application sign-in from Notion access. Later configure login and callback origins, OAuth client credentials, minimal read/insert/update capabilities and a controlled workspace. Test revoke and reconnect. |
 | Operations | Later provision database and queue connections, HTTPS host, managed secret store, encrypted backups and optional redacted telemetry exporter. CI fixtures require no production secrets. |
 
-No purchase, API key or account connection is required for planning.
+The offline test suite runs with synthetic inputs and simulated provider responses.
 
 ## Evaluation contract
 
-Maintain a provenance inventory for at least 50 permitted messy examples. Record origin class, permission, redaction, transformations and content digest. Keep development examples separate from at least 50 labelled held-out cases. Split by company or drive family before tuning and check overlapping source digests. Keep restricted originals private. Label synthetic cases explicitly.
+The dataset contains 50 synthetic development notices and 85 separate labelled evaluation cases. The [manifest](../evals/manifest.json) records provenance, transformations and file digests. Split by company or drive family before tuning and check overlapping source digests. Keep restricted originals private. Label synthetic cases explicitly.
 
 The [dataset and scorer](../evals/README.md) have versioned fixtures, fixed passages and separate draft labels. Have a second reviewer resolve disputed labels privately. The [A9 result](../evals/results/a9/report.json) records the first local rules baseline, including missed fields and unsupported groups.
 
@@ -55,7 +31,7 @@ The [dataset and scorer](../evals/README.md) have versioned fixtures, fixed pass
 | Revisions | 10 | Changed-field F1 and unnecessary refreshes |
 | Resume fit | 10 | Supported requirement matches and invented skills |
 
-The 85 cases follow this distribution. Report empty relevance sets as abstention tests and undefined ratios as unavailable. At A9 and P6 use the same cases, scorer and frozen evidence. Record commit, data and scorer versions, model, prompt, configuration, failures, coverage, denominators, latency and cost. Show unsupported baseline features explicitly. Compare common coverage separately. Retain a feedback-driven regression outside the held-out set.
+The 85 cases follow this distribution. Report empty relevance sets as abstention tests and undefined ratios as unavailable. Compare revisions with the same cases, scorer and frozen evidence. Record commit, data and scorer versions, model, prompt, configuration, failures, coverage, denominators, latency and cost. Show unsupported baseline features explicitly. Compare common coverage separately. Retain a feedback-driven regression outside the held-out set.
 
 ## Manual Chrome check after A9
 

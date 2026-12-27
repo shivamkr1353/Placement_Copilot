@@ -1,5 +1,7 @@
 # Local reference material and private pilot notes
 /local-only/
+/AGENTS.md
+/BUILD_PLAN.md
 .notion-local/
 .env
 .env.*

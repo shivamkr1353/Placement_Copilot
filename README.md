@@ -1,55 +1,61 @@
-# Placement Intelligence Copilot
+# Placement Copilot
 
 [![Build and tests](https://github.com/shivamkr1353/Placement_Copilot/actions/workflows/backend.yml/badge.svg?branch=main)](https://github.com/shivamkr1353/Placement_Copilot/actions/workflows/backend.yml)
 
-A student opens a campus job. The listing says **29 Dec**, the attachment says **27 Dec**, and the student needs to save the role today. Copilot shows both sources, leaves the disputed date out of the tracker, and asks for fresh approval when a corrected notice arrives.
+**Placement Copilot is a Chrome extension that analyses job postings on [RecruitSage](https://recruit.thapar.edu/), TIET’s placement portal.** It helps students decide which opportunities to pursue, what to prepare for each role and how to keep their applications up to date in Notion.
 
-**[Watch the two-minute demo](docs/demo/placement-copilot.mp4)** · [Run it locally](#run-the-rehearsal) · [Case study](docs/case-study.md) · [Evaluation](evals/REPORT.md) · [FDE submission guide](docs/submission.md)
+The goal is to bring **multiple AI agents and agentic retrieval-augmented generation (RAG)** into the job page. The [multi-agent design](docs/architecture.md#evidence-and-tool-decisions) covers company research, past interview experiences, campus hiring trends and employee reviews. It uses the job description and the student’s resume to guide personalised preparation recommendations.
 
-[![The Chrome panel cites two conflicting application deadlines in a synthetic job. The simulated tracker is still empty.](docs/demo/deadline-conflict.png)](docs/demo/placement-copilot.mp4)
+[Try the extension](#try-the-chrome-side-panel) · [Research architecture](#research-architecture) · [Watch the demo](docs/demo/placement-copilot.mp4) · [Evaluation](evals/REPORT.md) · [Local setup](docs/local-setup.md)
 
-*The recording uses the built Chrome panel, local FastAPI service, synthetic listings and a simulated Notion workspace. Download the MP4 if GitHub shows a file page.*
+## What you can do in Chrome
 
-## What students need to decide
+| Task | How it works |
+| --- | --- |
+| **Analyse a posting** | Scan one open job, including loaded sections below the fold. Review the inline description and optionally include a linked file or pasted notice. Trace the brief back to individual source lines. |
+| **Check resume fit** | Compare selected project or experience lines with verified requirements. See which skills have supporting examples and which ones need a closer look. Resume text stays in the panel. |
+| **Compare opportunities** | Save encrypted reports and compare shared skills, locations, deadlines, monthly stipends and compensation on conversion. |
+| **Detect changes** | Rescan a saved job and inspect changes before replacing the previous report. Missing evidence stays visible. |
+| **Track applications in Notion** | Choose application and company databases, preview mapped fields and approve each save or revision. Copilot checks the destination again before writing. |
 
-For one RecruitSage job, a student has to reconcile the notice and job description, distinguish a monthly stipend from pay conditional on conversion, and decide what to prepare. When the notice changes, a tracker can silently go stale.
+[![Comparison of two synthetic roles, including required skills, monthly stipends and pay on conversion](docs/demo/compare-roles.png)](docs/demo/placement-copilot.mp4)
 
-Two discovery accounts informed the [problem statement](docs/discovery/problem-statement.md). The agreed measure is **median minutes saved per student** on paired research tasks, subject to the same factual checks. A paired pilot is still needed. [Discovery record](docs/discovery/validation.md) · [Timing protocol](docs/discovery/baseline-measurement.md)
+*The demo compares two fictional roles. Both require Rust. The analyst role also lists Lua, while the engineering role lists Kotlin. The panel cites the source of each shared skill.*
 
-## From listing to approved update
+## Research architecture
+
+The current prototype runs the **research coordinator separately from the Chrome panel**. It can search approved records in parallel, retry an unsuccessful branch and retain the evidence that other branches found. Connecting those results to the panel and generating personalised preparation recommendations are still in development. The current resume check uses literal skill matching.
 
 ```mermaid
-flowchart LR
-    job["One job + optional file"] --> review["Student reviews excerpts"]
-    review --> brief["Local API checks evidence"]
-    brief --> private["Private fit and comparison"]
-    brief --> gate{"Verified employer and role?"}
-    gate -->|No| check["Review the sources"]
-    gate -->|Yes| preview["Preview mapped Notion fields"]
-    preview -->|Decline| stop["No write"]
-    preview -->|Approve| save["Recheck, save and read back"]
-    classDef human fill:#fff1cc,stroke:#92620c,color:#38280b
-    classDef local fill:#e2f4ed,stroke:#157359,color:#113f36
-    classDef remote fill:#e3edff,stroke:#36568d,color:#172f58
-    class review,check,preview human
-    class job,brief,private,gate,stop local
-    class save remote
+flowchart TD
+    job["Employer, role, campus and hiring cycle"] --> coordinator["Research coordinator"]
+    coordinator --> company["Company products and employee reviews"]
+    coordinator --> interviews["Past interview rounds"]
+    coordinator --> campus["Campus hiring records"]
+    coordinator --> alumni["Approved public alumni search"]
+    company --> verify["Check claims against cited sources"]
+    interviews --> verify
+    campus --> verify
+    alumni --> verify
+    verify --> report["Job-specific research with gaps flagged"]
+    report -. planned integration .-> plan["Personalised preparation in Chrome"]
+    fit["Private resume fit"] -.-> plan
 ```
 
-| Student action | What Copilot does | Where to inspect it |
-| --- | --- | --- |
-| Scan one listing | Reads loaded sections below the fold. Offers a file or paste fallback for an inaccessible job description. | [Reader](extension/src/reader.ts) · [Document tests](extension/tests/document.test.mjs) |
-| Check a claim | Keeps source line numbers and corrections. Withholds disputed fields. | [Extraction](extension/src/evidence.ts) · [Verification](backend/app/brief.py) |
-| Compare roles | Matches selected resume lines locally and encrypts saved reports in the browser profile. A rescan proposes a replacement. | [Private fit](extension/src/fit.ts) · [Report tests](extension/tests/reports.test.mjs) |
-| Save to Notion | Shows the workspace, mapped properties and proposed changes. Rechecks approval and reconciles uncertain writes. | [OAuth and preview](docs/notion.md) · [Write tests](backend/tests/test_notion.py) |
+- **Company research** groups employee opinions by theme, distinguishes them from official product information and counts reposts once. [Business research](backend/app/business.py)
+- **Interview research** ranks relevant rounds using keywords and topic similarity. It can reformulate an empty query while retaining the job and access filters. [Interview retrieval](backend/app/interviews.py)
+- **Campus hiring** looks up permitted records for an employer, campus, year and role. It reports a hiring count only when the available totals agree. Cross-year trends need comparable historical data. [Campus evidence](backend/app/campus.py)
+- **Alumni research** offers manual LinkedIn searches. With approved provider access, a model can suggest a permitted role synonym after an empty search. The student reviews any connection draft and sends it manually. [Alumni setup](docs/alumni.md)
 
-### Where AI enters the workflow
+[Research coordinator](backend/app/research.py) · [Verification tests](backend/tests/test_verification.py) · [Current extension architecture](docs/handover.md#what-works-locally)
 
-The browser brief uses extraction rules and schema validation. The resume check matches literal skill evidence. Both run without a model key. These choices keep a disputed deadline traceable to its source, but rules miss unfamiliar wording.
+## Demo and case study
 
-The separate [research coordinator](backend/app/research.py) combines permitted campus, interview and business evidence. In the [alumni preview](docs/alumni.md), an optional model can propose a permitted role synonym after an empty search. Code bounds the calls and controls permissions. Provider tests use simulated responses. The extension does not run these research branches automatically.
+The [two-minute walkthrough](docs/demo/placement-copilot.mp4) shows the built panel and local FastAPI service using fictional jobs and a simulated Notion workspace. Follow a student checking resume evidence, comparing roles, reviewing a revised notice and preserving a personal note. Download the MP4 if GitHub opens a file page.
 
-## Measured results
+The [case study](docs/case-study.md) explains a capture bug that prevented a two-track posting from reaching the Notion preview. It includes a comparison of the parser before and after the fix.
+
+## Job extraction results
 
 Both saved checkpoints scored **25 of 85** labelled synthetic cases. The same eight cases passed every check at both checkpoints. The remaining 60 cases have no predictions from this runner.
 
@@ -59,7 +65,7 @@ Both saved checkpoints scored **25 of 85** labelled synthetic cases. The same ei
 | Conflict F1 across 10 cases | 0.8333 | 0.8333 |
 | Exact cases, including source checks | 8/25 | 8/25 |
 
-The scorer found one missed conflict and one false alarm at each checkpoint. The [evaluation report](evals/REPORT.md) explains the failures, label quality and the latest reproduction. The [case study](docs/case-study.md) follows a separate real capture issue through its synthetic regression test.
+The scorer found one missed conflict and one false alarm at each checkpoint. The [evaluation report](evals/REPORT.md) explains the failures, label quality and the latest reproduction.
 
 ## Run the rehearsal
 
@@ -91,8 +97,8 @@ uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-lo
 
 [Full setup and troubleshooting](docs/local-setup.md) · [Architecture and runbook](docs/handover.md) · [Test workflow](.github/workflows/backend.yml)
 
-## Scope and release status
+## Privacy and current limits
 
-This is a local prototype. GitHub Actions runs the browser rehearsal, backend tests and Docker readiness check. Live Notion consent and write-back, authenticated cloud access and student impact still need verification. The mentor selected Notion. Whether students already use it for this task remains open.
+Copilot runs locally. The automated workflow uses simulated OAuth and Notion responses. Live workspace updates, live search providers and authenticated cloud access still need verification. Review excerpts before sending them to the local API and keep resume content in the private fit control. If a save times out, use **Check save status** to avoid duplicates. [Recovery guide](docs/notion.md#recovery-and-limits)
 
-Source documents can contain sensitive information. Review each excerpt before submission. Resume evidence belongs in the private fit control. If a save times out, use **Check save status** before considering a retry. [Recovery guide](docs/notion.md#recovery-and-limits) · [Submission evidence and gaps](docs/submission.md)
+The project measures usefulness by comparing how long students take to research and save a role while meeting the same accuracy checks. Paired student trials are still pending. [User research](docs/discovery/problem-statement.md) · [Measurement method](docs/discovery/baseline-measurement.md)

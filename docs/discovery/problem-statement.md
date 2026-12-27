@@ -15,8 +15,8 @@ A student deciding what to prepare for one RecruitSage role may repeatedly searc
 
 The proposed outcome is a saved brief with checkable sources and visible uncertainties. A disputed deadline should stay out of any tracker update until clarified. The student retains control of applications and edits.
 
-## Decision before building
+## Research priorities
 
-The [discovery decision](validation.md) records the two sessions, agreed outcome and accepted problem score. Use the internal checklist to compare brief quality across methods.
+The [discovery record](validation.md) describes two sessions and the agreed outcome. Compare brief quality across methods using the same checklist.
 
-The mentor requires Notion. Preserve the student's existing workflow as the baseline. Test the usefulness of approved Notion updates separately. Document actual prior use, if any, before claiming the FDE existing-system requirement.
+Compare the student's usual tracking method with an approved Notion update. Record setup effort separately, then check whether the student can find the application, recognise a change and retrieve their notes.

@@ -25,7 +25,7 @@ The research coordinator is a separate Python workflow. It supports authorized c
 
 ## Two-minute synthetic demonstration
 
-Watch the [recorded walkthrough](demo/placement-copilot.mp4) or run the [automated rehearsal](notion.md#run-the-rehearsal-without-an-oauth-app). The video uses pasted text. The test uses a file and adds a two-track identity check and a decline. The [setup measurement](submission.md#clean-setup-check) covers installation through rehearsal. Student task time still requires a pilot.
+Watch the [recorded walkthrough](demo/placement-copilot.mp4) or run the [automated rehearsal](notion.md#run-the-rehearsal-without-an-oauth-app). The video uses pasted text. The test uses a file and adds a two-track identity check and a decline. The [setup measurement](local-setup.md#clean-setup-check) covers installation through rehearsal. Student task time still requires a pilot.
 
 | Time | Show | Check |
 | --- | --- | --- |
@@ -80,8 +80,8 @@ The [Compose override](../compose.production.yaml) is a single-service staging c
 
 This is service authentication for a trusted caller. Multi-student hosted identity, remote deployment, cross-machine access and a real recovery drill remain open. A real deployment requires an authorized hosting target and managed secrets.
 
-## Evidence still needed
+## Field testing
 
-The [discovery record](discovery/validation.md) covers two earlier accounts. The mentor selected Notion. The [case study](case-study.md) records owner feedback. A participant demonstration, paired trial and confirmation of use remain open. The next evaluation priority is a controlled OAuth and save check using synthetic material.
+The [discovery record](discovery/validation.md) covers two earlier accounts. The [case study](case-study.md) records owner feedback. A participant demonstration, paired trial and confirmation of use remain open. The next evaluation priority is a controlled OAuth and save check using synthetic material.
 
 Codex assisted with implementation, tests, the synthetic rehearsal and these notes. The local encrypted collection, two-source Notion design and conservative recovery rules are implementation choices for review. No student endorsement is implied.
