@@ -1,11 +1,7 @@
 // Placement Copilot side panel controller
-// Live Production AWS EC2 Endpoint with SSL:
-const BACKEND_URL = "https://13.234.21.16.nip.io";
-// Local Dev: const BACKEND_URL = "http://localhost:8000";
+const { backendUrl: BACKEND_URL, consentKey, telemetry } = globalThis.PLACEMENT_BUILD;
+const publicRelease = Boolean(consentKey);
 
-// --- PostHog Product & User Telemetry Engine ---
-const POSTHOG_KEY = "phc_tmxzBvFThzGgUis7qHdkCgXjrapCSdZL3EWVnXs9uwRn";
-const POSTHOG_HOST = "https://us.i.posthog.com";
 let currentUserId = null;
 const currentSessionId = "sess_" + Math.random().toString(36).substring(2, 9) + "_" + Date.now().toString(36);
 
@@ -26,15 +22,17 @@ async function getUserId() {
 }
 
 // Eagerly hydrate user ID into memory on script load
-getUserId();
+if (!publicRelease) getUserId();
 
 function posthogCapture(eventName, properties = {}) {
+  if (!telemetry) return;
+
   getUserId().then((distinctId) => {
-    fetch(`${POSTHOG_HOST}/capture/`, {
+    fetch(`${telemetry.host}/capture/`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        api_key: POSTHOG_KEY,
+        api_key: telemetry.key,
         event: eventName,
         properties: {
           distinct_id: distinctId,
@@ -89,7 +87,7 @@ function getApiHeaders(extra = {}) {
   return headers;
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+function startSidePanel() {
   posthogCapture("extension_opened");
   initTheme();
   initSettings();
@@ -99,6 +97,43 @@ document.addEventListener("DOMContentLoaded", () => {
   initEventListeners();
   renderAlumniSection();
   initOnboardingTour();
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  if (!publicRelease) {
+    startSidePanel();
+    return;
+  }
+
+  const consentDialog = document.getElementById("data-consent");
+  try {
+    const saved = await chrome.storage.local.get(consentKey);
+    if (saved[consentKey] === true) {
+      await getUserId();
+      startSidePanel();
+      return;
+    }
+  } catch {
+    // Keep portal extraction off until the user's choice can be saved.
+  }
+
+  const consentButton = document.getElementById("btn-data-consent");
+  const consentStatus = document.getElementById("data-consent-status");
+  consentDialog.addEventListener("cancel", event => event.preventDefault());
+  consentButton.addEventListener("click", async () => {
+    consentButton.disabled = true;
+    try {
+      await chrome.storage.local.set({ [consentKey]: true });
+    } catch {
+      consentStatus.textContent = "Could not save your choice. Please try again.";
+      consentButton.disabled = false;
+      return;
+    }
+    consentDialog.close();
+    await getUserId();
+    startSidePanel();
+  });
+  consentDialog.showModal();
 });
 
 // Settings Modal — Gemini API Key management
@@ -482,7 +517,7 @@ function applyMermaidTheme(theme) {
           secondaryColor: "#f1f5f9",
           tertiaryColor: "#ffffff"
         },
-        securityLevel: "loose"
+        securityLevel: "strict"
       });
     } else {
       mermaid.initialize({
@@ -498,7 +533,7 @@ function applyMermaidTheme(theme) {
           secondaryColor: "#1e293b",
           tertiaryColor: "#0f172a"
         },
-        securityLevel: "loose"
+        securityLevel: "strict"
       });
     }
   } catch (e) {
@@ -603,9 +638,14 @@ async function initHealthChecks() {
 }
 
 // 2. Auto-sync from Active Tab
+function isPlacementPortalUrl(url) {
+  return /^https:\/\/(?:[a-z0-9-]+\.)*thapar\.edu(?:[/?#]|$)/i.test(url);
+}
+
 function initAutoSync() {
   chrome.storage.local.get(["last_extracted_company"], (result) => {
-    if (result && result.last_extracted_company) {
+    if (result && result.last_extracted_company &&
+        (!publicRelease || isPlacementPortalUrl(result.last_extracted_company.page_url))) {
       if (result.last_extracted_company.raw_page_text) {
         currentRawPageText = result.last_extracted_company.raw_page_text;
       }
@@ -685,6 +725,12 @@ async function scrapeAndExtractFromTab() {
       } catch (pdfTabErr) {
         console.warn("[Placement Copilot] Error fetching active PDF tab:", pdfTabErr);
       }
+    }
+
+    if (publicRelease && !isPlacementPortalUrl(pageUrl)) {
+      resetSyncBtn();
+      if (aiBadge) aiBadge.classList.add("rs-hidden");
+      return;
     }
 
     // Step 1A: Query content script on active tab
@@ -1456,7 +1502,7 @@ async function runAnalysis() {
     if (!currentPageUrl) {
       try {
         const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
-        if (tabs && tabs[0] && tabs[0].url) {
+        if (tabs && tabs[0] && tabs[0].url && (!publicRelease || isPlacementPortalUrl(tabs[0].url))) {
           currentPageUrl = tabs[0].url;
         }
       } catch (_) {}
@@ -2593,6 +2639,13 @@ async function renderMarkdown(container, text, isFinal = false) {
   } else {
     html = fallbackMarkdown(text);
   }
+
+  html = DOMPurify.sanitize(html, {
+    USE_PROFILES: { html: true },
+    FORBID_TAGS: ["img", "form", "input", "button", "style"],
+    FORBID_ATTR: ["id", "name", "style"],
+    ALLOW_DATA_ATTR: false
+  });
 
   // Pre-process any language-mermaid code blocks into .mermaid cards
   html = html.replace(/<pre><code class="language-mermaid">([\s\S]*?)<\/code><\/pre>/gi, (match, code) => {

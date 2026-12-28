@@ -4,6 +4,19 @@
 (function () {
   console.log("[Placement Copilot] Content script loaded on recruit.thapar.edu");
 
+  const consentKey = globalThis.PLACEMENT_BUILD?.consentKey;
+  let canReadNotice = !consentKey;
+  if (consentKey) {
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === "local" && changes[consentKey]) {
+        canReadNotice = changes[consentKey].newValue === true;
+      }
+    });
+    chrome.storage.local.get(consentKey, saved => {
+      canReadNotice = saved?.[consentKey] === true;
+    });
+  }
+
   // 1. Create and inject floating action button (Sleek minimalist capsule)
   function injectFloatingButton() {
     // Purge any lingering buttons with old or new IDs
@@ -46,7 +59,7 @@
     btn.style.transition = "all 0.15s cubic-bezier(0.4, 0, 0.2, 1)";
 
     btn.addEventListener("mouseenter", () => {
-      expandAllAccordions();
+      if (canReadNotice) expandAllAccordions();
       btn.style.transform = "translateY(-2px)";
       btn.style.borderColor = "rgba(255, 255, 255, 0.5)";
       btn.style.boxShadow = "0 10px 28px rgba(49, 46, 129, 0.5)";
@@ -59,6 +72,10 @@
     });
 
     btn.addEventListener("click", () => {
+      if (!canReadNotice) {
+        chrome.runtime.sendMessage({ action: "OPEN_SIDEPANEL" });
+        return;
+      }
       expandAllAccordions();
       setTimeout(() => {
         const data = extractPageData();
@@ -662,7 +679,7 @@
 
   // 3. Listen for requests from the Side Panel
   chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-    if (request.action === "EXTRACT_PAGE_DATA") {
+    if (request.action === "EXTRACT_PAGE_DATA" && canReadNotice) {
       expandAllAccordions();
       setTimeout(() => {
         const data = extractPageData();

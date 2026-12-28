@@ -64,7 +64,7 @@
         <div class="settings-modal-body">
           <div class="settings-section">
             <label class="settings-label" for="input-gemini-key">Gemini API Key</label>
-            <p class="settings-hint">Your key is stored locally in the browser only and never sent to any server other than Google's API.</p>
+            <p class="settings-hint">Your browser saves this key locally. It sends the key to the configured Placement Copilot backend when needed to make requests to Google Gemini.</p>
             <div class="settings-key-row">
               <input type="password" id="input-gemini-key" class="settings-input" placeholder="Paste your Gemini API key here" autocomplete="off" spellcheck="false" />
               <button id="btn-toggle-key-visibility" class="btn-theme-toggle" title="Show / hide key" aria-label="Toggle key visibility">
@@ -626,6 +626,21 @@
     </div>
   </div>
 
+  <dialog id="data-consent" class="settings-modal data-consent" aria-labelledby="data-consent-title">
+    <div class="settings-modal-header">
+      <h2 id="data-consent-title" class="settings-modal-title">How Placement Copilot uses your data</h2>
+    </div>
+    <div class="settings-modal-body">
+      <p>Placement Copilot reads supported Thapar placement notices. To provide auto-fill, reports, and chat, it sends relevant notice text, job details, placement PDFs you open or upload, and questions you enter to the Placement Copilot backend.</p>
+      <p>The backend sends relevant context to your AI provider and may use company or role details for web research. If you enter a Gemini API key, the backend uses it to call Google Gemini.</p>
+      <p><a href="https://github.com/shivamkr1353/Placement_Copilot/blob/main/PRIVACY_POLICY.md" target="_blank" rel="noopener noreferrer">Privacy policy</a></p>
+      <button type="button" id="btn-data-consent" class="btn-primary">Agree and continue</button>
+      <p id="data-consent-status" role="status"></p>
+    </div>
+  </dialog>
+
+  <script src="../build-config.js"></script>
+  <script src="vendor/purify.min.js"></script>
   <script src="vendor/marked.min.js"></script>
   <script src="vendor/mermaid.min.js"></script>
   <script src="sidepanel.js"></script>

@@ -1,48 +1,26 @@
-# Privacy Policy for Placement Copilot
+# Placement Copilot Privacy Policy
 
-**Effective Date:** September 29, 2026  
-**Last Updated:** September 29, 2026  
+Placement Copilot helps students research companies and prepare for campus placements. The extension can read placement notices on supported Thapar websites, analyze a company and role, and answer follow-up questions using placement and research context.
 
-Placement Copilot ("we", "our", or "the extension") is an open-source placement intelligence tool designed to help students research campus placement drives, review past interview questions, and prepare for interviews.
+## Data the extension uses
 
-We take student and user privacy extremely seriously. This Privacy Policy describes how Placement Copilot handles your information.
+- **Placement notices and PDFs.** After you give consent in the Chrome Web Store build, opening the side panel can extract information from a supported Thapar notice or an open placement PDF. You can also upload a PDF. The extension sends relevant notice text, job fields, the notice URL, or the document itself to the configured Placement Copilot backend for extraction and analysis.
+- **Questions and job details.** The extension sends the company, role, and other details you enter, along with chat questions and the messages needed to answer them, to the backend.
+- **Gemini key and browser settings.** Your theme, demo-privacy preference, consent choice, optional Gemini API key, and recently extracted placement context can be saved in your browser. If you supply a Gemini key, it is sent in an HTTPS request header to the backend, which uses it to call Google Gemini.
+- **Operational identifiers.** The extension sends random installation and session identifiers to the backend. The backend can use request information, including IP addresses, for rate limiting, troubleshooting, and service operation.
 
----
+Placement Copilot does not ask for a university password or use your browsing activity to construct a browsing history. Use placement notices and job-related information and avoid including credentials or unrelated personal information in notes, chats, or uploads.
 
-### 1. Data Collection & Usage
+## Where data goes
 
-* **Job Posting & Notice Data**: When you click "Auto-Fill" or use the side panel on a supported placement portal (e.g., `recruit.thapar.edu`), the extension temporarily parses the text of the job notice currently open in your browser (company name, role, eligibility criteria, CTC, selection rounds) to generate campus prep guides and interview questions.
-* **User Queries**: Queries you enter into the doubt-solving chat are transmitted to the configured backend API or Google Gemini to generate answers grounded in verified campus placement data.
-* **Locally Stored Settings**: Your preferences (such as Dark/Light theme, Demo Privacy mode, and user-provided Gemini API key) are stored solely on your local device using the browser's `chrome.storage.local` API.
+- **Placement Copilot backend.** The backend extracts notice details, creates company reports, and answers questions. Results and related data can be stored temporarily in its configured cache.
+- **AI providers.** The backend sends task-relevant context to the selected provider, Google Gemini or the configured Ollama service. For Gemini requests, Google handles the data it receives under the applicable Gemini terms.
+- **Research and retrieval services.** Company and role details may be used with the backend's web research providers, including Tavily or DuckDuckGo. If configured, Upstash can be used for caching, rate limiting, or retrieving relevant context.
 
----
+The Chrome Web Store package does not send client analytics to PostHog. The development build loaded directly from the repository can send diagnostics and usage events to PostHog. The hosted service's operational logging and optional integrations depend on its deployment configuration.
 
-### 2. What We Do NOT Collect
+## Use and controls
 
-* **No Personal Identity Tracking**: We do not collect student roll numbers, passwords, personal emails, or student portal login credentials.
-* **No Browsing History Tracking**: The extension only activates on authorized placement portal URLs or when explicitly invoked on the active tab by the user. It does not track your general web browsing history.
-* **No Data Selling**: We never sell, rent, monetize, or trade any user data or query content to data brokers or third parties.
-* **No Advertising**: Placement Copilot contains zero third-party ads or tracking beacons.
+Data is used for placement research, interview preparation, and operating those features. It is not sold or used for advertising. The use of information received from Google APIs adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements.
 
----
-
-### 3. Permissions Explanation
-
-* **`sidePanel`**: Used solely to display the copilot interface alongside the placement portal without covering the page content.
-* **`activeTab`**: Allows the extension to interact with the currently active placement notice tab only when invoked by the user.
-* **`scripting`**: Used to safely expand closed accordion sections (e.g. eligibility criteria, salary breakdowns) on placement notices to read complete details.
-* **`storage`**: Used to save your UI preferences (dark mode, demo privacy mode) and optional Gemini API keys locally on your device.
-* **`host_permissions`**: Restricted strictly to the university placement portal (`https://recruit.thapar.edu/*`) and the secure copilot API (`https://*.nip.io/*`).
-
----
-
-### 4. Third-Party Services
-
-* **Google Gemini API**: If you use Gemini-powered synthesis, text prompts are processed according to Google's standard API Terms of Service.
-* **Upstash Redis**: Used strictly for transient in-flight caching of aggregated public company research and rate limiting to prevent service denial.
-
----
-
-### 5. Contact & Questions
-
-If you have questions regarding this privacy policy or the Placement Copilot project, please use the repository’s issue tracker.
+You can clear the Gemini key in Settings and clear locally stored extension data by removing the extension. For privacy questions or requests involving deployment data, contact the maintainers through the issue tracker without posting any keys, job notice contents, or other private information. [Placement Copilot issue tracker](https://github.com/shivamkr1353/Placement_Copilot/issues)
