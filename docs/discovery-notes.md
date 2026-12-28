@@ -32,10 +32,19 @@ Two TIET students responded independently to the same email questionnaire on Dec
 
 - Both students started with the placement notice, then switched tools to answer questions the notice left open. This supports putting the research brief beside the notice.
 - Both had trouble verifying campus-specific hiring and compensation details. The brief should identify its sources and make gaps visible.
-- The practical-task times are self-reported examples of the existing workflow. A comparable timed run with Placement Copilot is pending.
+- The practical-task times are self-reported examples of the existing workflow. The project owner subsequently recorded two task completions with Placement Copilot.
+
+## Product walkthrough timings
+
+| Participant | Earlier manual research (self-reported) | Task completed with Placement Copilot | Evidence |
+| --- | --- | --- | --- |
+| Student A | About 60 minutes | **4 minutes** | The project owner observed the student complete the task. |
+| Student B | 45 minutes | **3 minutes** | Completion time reported by the project owner. |
+
+The timings show that both students completed work with the extension. Before calculating time saved, confirm that each manual task and walkthrough used comparable inputs, start and stop points, and completion criteria.
 
 ## Single success metric
 
 **Proposed for agreement** — Grounded task completion rate. A case passes when its required facts and action are correct and supported by the permitted sources, or when it identifies missing evidence as required by the label. Divide passing cases by all assigned cases. Capture task time separately for the before-and-after comparison. [Eval rubric](eval-report.md)
 
-**Agreement and confirmation** — Both students expressed willingness to try an early version. Confirmation of the metric, actual use of the product, and the follow-up evaluation remain pending.
+**Agreement and confirmation** — Both students completed work with the project. Formal participant confirmation, agreement on the success metric, and the scored follow-up evaluation remain pending.
