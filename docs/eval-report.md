@@ -27,6 +27,20 @@ The [revised Ollama prompt](../backend/src/services/ollama_service.ts) asks for 
 
 Fifteen previously failing notices passed, and three previously passing notices regressed (`E004`, `E011`, and `N031`). The results reflect one run per prompt on this synthetic benchmark.
 
+### Gemini | Leave unsupported fields unknown
+
+The [updated Gemini prompt](../backend/src/services/gemini_service.ts) applies the same missing-field rules to the same 56 notices and 202 labeled fields. It asks for `null` when information is missing, withheld, or unclear, and `[]` when no skills are stated. The extractor also accepts an explicitly unknown employer while preserving any fields Gemini could extract.
+
+| Measure | Gemini before | Gemini after | Revised Ollama reference |
+| --- | --- | --- | --- |
+| Whole notices passed on the first pass | [36/56](../evals/runs/notice56-gemini.json) | [44/56](../evals/runs/notice56-gemini-unknown-prompt.json) | [38/56](../evals/runs/notice56-unknown-prompt.json) |
+| Whole notices passed after provider retries | [39/56](../evals/runs/notice56-gemini-retried.json) | **[45/56](../evals/runs/notice56-gemini-unknown-prompt-retried.json)** | 38/56 |
+| All labeled fields correct | 182/202 | **191/202** | 180/202 |
+| Missing fields correctly left unknown | 14/23 | **20/23** | 19/23 |
+| Known fields correctly extracted | 168/179 | **171/179** | 161/179 |
+
+The field scores use the Gemini results after retries. The first pass returned the app's fallback for six cases before the change and five after it. Only those cases were retried, and all received live responses. Both runs used the app's Gemini model fallback order, with successful responses from `gemini-3.5-flash-lite` and `gemini-flash-lite-latest`. Eight previously failing notices passed and two regressed. The benchmark covers synthetic notice extraction, and all 50 local API checks passed after the change.
+
 ## Local API checks
 
 The separate API suite uses fixed responses at the model and web-search boundaries. Browser smoke checks for reports and streaming chat also use simulated model responses. [Runners and fixtures](../evals/README.md)

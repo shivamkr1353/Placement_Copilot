@@ -1,0 +1,463 @@
+{
+  "suite": "live notice extraction",
+  "dataset": "notice-cases.jsonl",
+  "dataset_version": "2.0.0",
+  "dataset_sha256": "7fbb49808e2f916b33fed9c9e3b2f49e9c32dab76c6d928a87ec4cb6d6274be5",
+  "revision": "2bf7025",
+  "provider": "gemini",
+  "provider_status": "gemini-3.5-flash-lite",
+  "timestamp": "2026-12-28T17:44:25.463Z",
+  "assigned": 56,
+  "passed": 39,
+  "request_errors": 0,
+  "fields_checked": 202,
+  "fields_passed": 182,
+  "results": [
+    {
+      "id": "E001",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "deadline"
+      ],
+      "latency_ms": 2009
+    },
+    {
+      "id": "E002",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 1257
+    },
+    {
+      "id": "E003",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 1107
+    },
+    {
+      "id": "E004",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "skills_required"
+      ],
+      "latency_ms": 5670
+    },
+    {
+      "id": "E005",
+      "passed": false,
+      "fields": 3,
+      "missed": [
+        "eligibility_summary"
+      ],
+      "latency_ms": 4428
+    },
+    {
+      "id": "E006",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "location"
+      ],
+      "latency_ms": 1832
+    },
+    {
+      "id": "E007",
+      "passed": false,
+      "fields": 3,
+      "missed": [
+        "location"
+      ],
+      "latency_ms": 3559
+    },
+    {
+      "id": "E008",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 3393
+    },
+    {
+      "id": "E009",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 1248
+    },
+    {
+      "id": "E010",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 1311
+    },
+    {
+      "id": "E011",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "deadline"
+      ],
+      "latency_ms": 6060
+    },
+    {
+      "id": "E012",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "skills_required"
+      ],
+      "latency_ms": 4181
+    },
+    {
+      "id": "E013",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "eligibility_summary"
+      ],
+      "latency_ms": 5790
+    },
+    {
+      "id": "E014",
+      "passed": true,
+      "fields": 5,
+      "missed": [],
+      "latency_ms": 1489
+    },
+    {
+      "id": "E015",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 6680
+    },
+    {
+      "id": "N001",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 2807
+    },
+    {
+      "id": "N002",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 5846
+    },
+    {
+      "id": "N003",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 3779
+    },
+    {
+      "id": "N004",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 4639
+    },
+    {
+      "id": "N005",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 1727
+    },
+    {
+      "id": "N006",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 3940
+    },
+    {
+      "id": "N007",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 2216
+    },
+    {
+      "id": "N008",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 1085
+    },
+    {
+      "id": "N009",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 8023
+    },
+    {
+      "id": "N010",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 658
+    },
+    {
+      "id": "N011",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 3135
+    },
+    {
+      "id": "N012",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 1351
+    },
+    {
+      "id": "N013",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 6713
+    },
+    {
+      "id": "N014",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 1797
+    },
+    {
+      "id": "N015",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 1631
+    },
+    {
+      "id": "N016",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 937
+    },
+    {
+      "id": "N017",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 1164
+    },
+    {
+      "id": "N018",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "location",
+        "eligibility_summary"
+      ],
+      "latency_ms": 2329
+    },
+    {
+      "id": "N019",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 1406
+    },
+    {
+      "id": "N020",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "ctc_text"
+      ],
+      "latency_ms": 1165
+    },
+    {
+      "id": "N021",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 1273
+    },
+    {
+      "id": "N022",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "eligibility_summary",
+        "deadline"
+      ],
+      "latency_ms": 4079
+    },
+    {
+      "id": "N023",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 3288
+    },
+    {
+      "id": "N024",
+      "passed": true,
+      "fields": 5,
+      "missed": [],
+      "latency_ms": 2888
+    },
+    {
+      "id": "N025",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 4384
+    },
+    {
+      "id": "N026",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 5671
+    },
+    {
+      "id": "N027",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 1067
+    },
+    {
+      "id": "N028",
+      "passed": false,
+      "fields": 3,
+      "missed": [
+        "ctc_text"
+      ],
+      "latency_ms": 3335
+    },
+    {
+      "id": "N029",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "ctc_text"
+      ],
+      "latency_ms": 3107
+    },
+    {
+      "id": "N030",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "ctc_text",
+        "eligibility_summary"
+      ],
+      "latency_ms": 1185
+    },
+    {
+      "id": "N031",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "ctc_text"
+      ],
+      "latency_ms": 1316
+    },
+    {
+      "id": "N032",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 5465
+    },
+    {
+      "id": "N033",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 2076
+    },
+    {
+      "id": "N034",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 8095
+    },
+    {
+      "id": "N035",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 2930
+    },
+    {
+      "id": "N036",
+      "passed": false,
+      "fields": 3,
+      "missed": [
+        "deadline"
+      ],
+      "latency_ms": 834
+    },
+    {
+      "id": "N037",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 7103
+    },
+    {
+      "id": "N038",
+      "passed": false,
+      "fields": 3,
+      "missed": [
+        "eligibility_summary"
+      ],
+      "latency_ms": 8515
+    },
+    {
+      "id": "N039",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 4500
+    },
+    {
+      "id": "N040",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 3449
+    },
+    {
+      "id": "N041",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 877
+    }
+  ],
+  "initial_run": "notice56-gemini.json",
+  "initial_live_completions": {
+    "gemini-3.5-flash-lite": 41,
+    "gemini-flash-lite-latest": 9
+  },
+  "retried_case_ids": [
+    "E012",
+    "N012",
+    "N020",
+    "N034",
+    "N036",
+    "N040"
+  ],
+  "retry_live_completions": {
+    "gemini-3.5-flash-lite": 6
+  },
+  "retry_policy": "Rerun six cases matching the built-in fallback response after observing six missing live completions. Retry one additional provider model cycle if the rerun initially fails all models."
+}

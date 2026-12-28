@@ -1,0 +1,506 @@
+{
+  "suite": "live notice extraction",
+  "dataset": "notice-cases.jsonl",
+  "dataset_version": "2.0.0",
+  "dataset_sha256": "7fbb49808e2f916b33fed9c9e3b2f49e9c32dab76c6d928a87ec4cb6d6274be5",
+  "revision": "2bf7025+gemini-unknown-69560e9650d2",
+  "provider": "gemini",
+  "provider_status": "gemini-3.5-flash-lite",
+  "timestamp": "2026-12-28T17:52:05.502Z",
+  "assigned": 56,
+  "passed": 45,
+  "request_errors": 0,
+  "fields_checked": 202,
+  "fields_passed": 191,
+  "results": [
+    {
+      "id": "E001",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "deadline"
+      ],
+      "latency_ms": 3158
+    },
+    {
+      "id": "E002",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 4351
+    },
+    {
+      "id": "E003",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 825
+    },
+    {
+      "id": "E004",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "skills_required"
+      ],
+      "latency_ms": 4412
+    },
+    {
+      "id": "E005",
+      "passed": false,
+      "fields": 3,
+      "missed": [
+        "eligibility_summary"
+      ],
+      "latency_ms": 5285
+    },
+    {
+      "id": "E006",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "location"
+      ],
+      "latency_ms": 2793
+    },
+    {
+      "id": "E007",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 3333
+    },
+    {
+      "id": "E008",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 5778
+    },
+    {
+      "id": "E009",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 7618
+    },
+    {
+      "id": "E010",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "eligibility_summary"
+      ],
+      "latency_ms": 1922
+    },
+    {
+      "id": "E011",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "deadline"
+      ],
+      "latency_ms": 1509
+    },
+    {
+      "id": "E012",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "skills_required"
+      ],
+      "latency_ms": 5308
+    },
+    {
+      "id": "E013",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 4162
+    },
+    {
+      "id": "E014",
+      "passed": true,
+      "fields": 5,
+      "missed": [],
+      "latency_ms": 1163
+    },
+    {
+      "id": "E015",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "company_name"
+      ],
+      "latency_ms": 1229
+    },
+    {
+      "id": "N001",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 2459
+    },
+    {
+      "id": "N002",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 2060
+    },
+    {
+      "id": "N003",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 1321
+    },
+    {
+      "id": "N004",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 3319
+    },
+    {
+      "id": "N005",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 5294
+    },
+    {
+      "id": "N006",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 1543
+    },
+    {
+      "id": "N007",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 2258
+    },
+    {
+      "id": "N008",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 6955
+    },
+    {
+      "id": "N009",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 723
+    },
+    {
+      "id": "N010",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 1440
+    },
+    {
+      "id": "N011",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 5693
+    },
+    {
+      "id": "N012",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 1196
+    },
+    {
+      "id": "N013",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 2196
+    },
+    {
+      "id": "N014",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 3656
+    },
+    {
+      "id": "N015",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 2392
+    },
+    {
+      "id": "N016",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 2893
+    },
+    {
+      "id": "N017",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 1302
+    },
+    {
+      "id": "N018",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 872
+    },
+    {
+      "id": "N019",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 1428
+    },
+    {
+      "id": "N020",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "ctc_text"
+      ],
+      "latency_ms": 3074
+    },
+    {
+      "id": "N021",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 1619
+    },
+    {
+      "id": "N022",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 2919
+    },
+    {
+      "id": "N023",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 852
+    },
+    {
+      "id": "N024",
+      "passed": true,
+      "fields": 5,
+      "missed": [],
+      "latency_ms": 1573
+    },
+    {
+      "id": "N025",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 2040
+    },
+    {
+      "id": "N026",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 8915
+    },
+    {
+      "id": "N027",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 2336
+    },
+    {
+      "id": "N028",
+      "passed": false,
+      "fields": 3,
+      "missed": [
+        "ctc_text"
+      ],
+      "latency_ms": 1029
+    },
+    {
+      "id": "N029",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 4996
+    },
+    {
+      "id": "N030",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "eligibility_summary"
+      ],
+      "latency_ms": 1014
+    },
+    {
+      "id": "N031",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 1262
+    },
+    {
+      "id": "N032",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 6238
+    },
+    {
+      "id": "N033",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 5061
+    },
+    {
+      "id": "N034",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 1685
+    },
+    {
+      "id": "N035",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 4778
+    },
+    {
+      "id": "N036",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 850
+    },
+    {
+      "id": "N037",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 592
+    },
+    {
+      "id": "N038",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 1010
+    },
+    {
+      "id": "N039",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 4467
+    },
+    {
+      "id": "N040",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 3519
+    },
+    {
+      "id": "N041",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 993
+    }
+  ],
+  "live_model_by_case": {
+    "E001": "none",
+    "E002": "gemini-3.5-flash-lite",
+    "E003": "gemini-3.5-flash-lite",
+    "E004": "gemini-3.5-flash-lite",
+    "E005": "gemini-3.5-flash-lite",
+    "E006": "gemini-3.5-flash-lite",
+    "E007": "gemini-flash-lite-latest",
+    "E008": "gemini-3.5-flash-lite",
+    "E009": "gemini-3.5-flash-lite",
+    "E010": "gemini-3.5-flash-lite",
+    "E011": "none",
+    "E012": "gemini-3.5-flash-lite",
+    "E013": "gemini-3.5-flash-lite",
+    "E014": "gemini-3.5-flash-lite",
+    "E015": "none",
+    "N001": "gemini-3.5-flash-lite",
+    "N002": "gemini-flash-lite-latest",
+    "N003": "gemini-flash-lite-latest",
+    "N004": "gemini-flash-lite-latest",
+    "N005": "none",
+    "N006": "gemini-3.5-flash-lite",
+    "N007": "gemini-3.5-flash-lite",
+    "N008": "gemini-3.5-flash-lite",
+    "N009": "gemini-3.5-flash-lite",
+    "N010": "gemini-3.5-flash-lite",
+    "N011": "gemini-3.5-flash-lite",
+    "N012": "gemini-3.5-flash-lite",
+    "N013": "gemini-3.5-flash-lite",
+    "N014": "gemini-3.5-flash-lite",
+    "N015": "gemini-flash-lite-latest",
+    "N016": "gemini-3.5-flash-lite",
+    "N017": "gemini-3.5-flash-lite",
+    "N018": "gemini-3.5-flash-lite",
+    "N019": "gemini-flash-lite-latest",
+    "N020": "none",
+    "N021": "gemini-flash-lite-latest",
+    "N022": "gemini-flash-lite-latest",
+    "N023": "gemini-3.5-flash-lite",
+    "N024": "gemini-3.5-flash-lite",
+    "N025": "gemini-3.5-flash-lite",
+    "N026": "gemini-3.5-flash-lite",
+    "N027": "gemini-flash-lite-latest",
+    "N028": "gemini-3.5-flash-lite",
+    "N029": "gemini-flash-lite-latest",
+    "N030": "gemini-3.5-flash-lite",
+    "N031": "gemini-3.5-flash-lite",
+    "N032": "gemini-3.5-flash-lite",
+    "N033": "gemini-3.5-flash-lite",
+    "N034": "gemini-3.5-flash-lite",
+    "N035": "gemini-3.5-flash-lite",
+    "N036": "gemini-3.5-flash-lite",
+    "N037": "gemini-3.5-flash-lite",
+    "N038": "gemini-3.5-flash-lite",
+    "N039": "gemini-3.5-flash-lite",
+    "N040": "gemini-3.5-flash-lite",
+    "N041": "gemini-3.5-flash-lite"
+  },
+  "cases_without_live_completion": [],
+  "initial_run": "notice56-gemini-unknown-prompt.json",
+  "retried_case_ids": [
+    "E001",
+    "E011",
+    "E015",
+    "N005",
+    "N020"
+  ],
+  "retry_policy": "Rerun cases that did not receive a live Gemini completion. Retry one additional provider model cycle if the rerun initially fails all models.",
+  "retry_live_model_by_case": {
+    "E001": "gemini-3.5-flash-lite",
+    "E011": "gemini-flash-lite-latest",
+    "E015": "gemini-3.5-flash-lite",
+    "N005": "gemini-3.5-flash-lite",
+    "N020": "gemini-3.5-flash-lite"
+  }
+}
