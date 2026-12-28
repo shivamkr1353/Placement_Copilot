@@ -1,0 +1,27 @@
+{
+  "suite": "local API contract checks",
+  "suite_version": 1,
+  "revision": "ae8acd1",
+  "assigned": 50,
+  "passed": 46,
+  "failures": [
+    {
+      "name": "PDF: single-page notice",
+      "error": "Expected values to be strictly equal:\n\n500 !== 200\n"
+    },
+    {
+      "name": "PDF: uppercase PDF suffix",
+      "error": "Expected values to be strictly equal:\n\n500 !== 200\n"
+    },
+    {
+      "name": "PDF: multi-page notice",
+      "error": "Expected values to be strictly equal:\n\n500 !== 200\n"
+    },
+    {
+      "name": "PDF: optional AI unavailable",
+      "error": "Expected values to be strictly equal:\n\n500 !== 200\n"
+    }
+  ],
+  "duration_ms": 2441,
+  "timestamp": "2026-12-28T17:05:33.391Z"
+}

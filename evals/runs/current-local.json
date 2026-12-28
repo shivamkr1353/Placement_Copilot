@@ -1,0 +1,10 @@
+{
+  "suite": "local API contract checks",
+  "suite_version": 1,
+  "revision": "1bdcf05",
+  "assigned": 50,
+  "passed": 50,
+  "failures": [],
+  "duration_ms": 2730,
+  "timestamp": "2026-12-28T17:05:29.100Z"
+}

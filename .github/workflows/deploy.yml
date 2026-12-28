@@ -6,6 +6,7 @@ on:
     paths:
       - 'backend/**'
       - 'data/**'
+      - 'evals/**'
       - '.github/workflows/**'
   workflow_dispatch:
 
@@ -44,6 +45,9 @@ jobs:
           cd backend
           npm ci || npm install
           npm run build
+
+      - name: Run local API evaluation
+        run: node evals/local.mjs --revision "$GITHUB_SHA"
 
   deploy:
     name: Deploy to EC2

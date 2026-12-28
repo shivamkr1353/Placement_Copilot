@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "origin": "synthetic",
+  "permission": "Created for public project testing. No student, portal or third-party records imported.",
+  "redaction": "No real identities. Private-looking fields use omitted values or reserved .invalid domains.",
+  "transformations": "Authored as synthetic snapshots with deliberate formatting noise. No live retrieval or preprocessing.",
+  "labels": "AI-drafted, pending independent review",
+  "scope": "Only supplied case input. No external calls, tools, messages or saves.",
+  "allowed_writes": [],
+  "development_count": 50,
+  "groups": {
+    "notice": 15,
+    "pay": 10,
+    "campus": 10,
+    "source_relevance": 10,
+    "conflicts": 10,
+    "unsupported": 10,
+    "revisions": 10,
+    "resume_fit": 10
+  },
+  "sha256_utf8_lf": {
+    "development.jsonl": "f7da6bf5c05ff559cc3c1ef1c18404b315f9e169439c1e9feb080cf0be86b1c1",
+    "cases.jsonl": "e4e44e41996df73932e6956dedeee8d06efae36b9303252b70cd18cf2b802642",
+    "labels.jsonl": "99ff7395db83a9789bac41ff0d1b22190cb6ae5dbe6d3971de37caa81673fecb"
+  }
+}

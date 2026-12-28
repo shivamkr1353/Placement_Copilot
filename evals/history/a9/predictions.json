@@ -1,0 +1,247 @@
+{
+  "supported": [
+    "notice",
+    "conflicts"
+  ],
+  "predictions": {
+    "E001": {
+      "fields": {
+        "company": "Nimbus Sock",
+        "role": "Backend Intern",
+        "deadline": "8 Jan 2027 \u2022 17:00 IST",
+        "location": "Pune."
+      },
+      "evidence": [
+        "page"
+      ],
+      "unread": []
+    },
+    "E002": {
+      "fields": {
+        "role": "Controls Engineer",
+        "eligibility": "EE only, CGPA > 7.5\nRound 1 on 18 March."
+      },
+      "evidence": [
+        "file"
+      ],
+      "unread": []
+    },
+    "E003": {
+      "fields": {
+        "company": "Moss Barge",
+        "role": "Sales Intern",
+        "deadline": "2 May"
+      },
+      "evidence": [
+        "page"
+      ],
+      "unread": [
+        "file"
+      ]
+    },
+    "E004": {
+      "fields": {
+        "duration": "6 months at Indore",
+        "required_skills": "Selenium or Cypress."
+      },
+      "evidence": [
+        "file"
+      ],
+      "unread": []
+    },
+    "E005": {
+      "fields": {},
+      "evidence": [],
+      "unread": []
+    },
+    "E006": {
+      "fields": {
+        "posted_date": "5 Dec. Apply by 10 Dec, noon.",
+        "location": "TBA."
+      },
+      "evidence": [
+        "page"
+      ],
+      "unread": []
+    },
+    "E007": {
+      "fields": {
+        "role": "Ops Fellow",
+        "duration": "8 weeks"
+      },
+      "evidence": [
+        "paste"
+      ],
+      "unread": []
+    },
+    "E008": {
+      "fields": {
+        "company": "Wave Loaf",
+        "role": "Data Engineer",
+        "deadline": "7 Sep at 18:00 UTC"
+      },
+      "evidence": [
+        "page"
+      ],
+      "unread": []
+    },
+    "E009": {
+      "fields": {
+        "company": "Aqua Ladder",
+        "role": "Design Intern"
+      },
+      "evidence": [
+        "page"
+      ],
+      "unread": [
+        "file"
+      ]
+    },
+    "E010": {
+      "fields": {
+        "company": "Tulip Yarn",
+        "role": "Graduate Trainee",
+        "eligibility": "Branches: ME/CE\nNo active backlogs",
+        "location": "Ranchi"
+      },
+      "evidence": [
+        "file"
+      ],
+      "unread": []
+    },
+    "E011": {
+      "fields": {
+        "location": "Bhuj",
+        "deadline": "04/05 (local time)"
+      },
+      "evidence": [
+        "page"
+      ],
+      "unread": []
+    },
+    "E012": {
+      "fields": {
+        "company": "Fawn Tackle",
+        "role": "Support Intern",
+        "required_skills": "DNS, TCP/IP\nShift allowance applies."
+      },
+      "evidence": [
+        "page"
+      ],
+      "unread": []
+    },
+    "E013": {
+      "fields": {
+        "company": "Wax Anchor",
+        "role": "Packaging Trainee"
+      },
+      "evidence": [
+        "file"
+      ],
+      "unread": []
+    },
+    "E014": {
+      "fields": {},
+      "evidence": [],
+      "unread": []
+    },
+    "E015": {
+      "fields": {
+        "hiring_process": "written task \u2192 editorial interview\nDetails in View"
+      },
+      "evidence": [
+        "page"
+      ],
+      "unread": [
+        "file"
+      ]
+    },
+    "E046": {
+      "disputed": [
+        "deadline"
+      ],
+      "evidence": [
+        "file",
+        "page"
+      ],
+      "unread": []
+    },
+    "E047": {
+      "disputed": [],
+      "evidence": [
+        "file",
+        "page"
+      ],
+      "unread": []
+    },
+    "E048": {
+      "disputed": [
+        "eligibility"
+      ],
+      "evidence": [
+        "file",
+        "page"
+      ],
+      "unread": []
+    },
+    "E049": {
+      "disputed": [
+        "stipend"
+      ],
+      "evidence": [
+        "file",
+        "page"
+      ],
+      "unread": []
+    },
+    "E050": {
+      "disputed": [],
+      "evidence": [
+        "page"
+      ],
+      "unread": []
+    },
+    "E051": {
+      "disputed": [
+        "duration"
+      ],
+      "evidence": [
+        "file",
+        "page"
+      ],
+      "unread": []
+    },
+    "E052": {
+      "disputed": [
+        "compensation"
+      ],
+      "evidence": [
+        "file",
+        "page"
+      ],
+      "unread": []
+    },
+    "E053": {
+      "disputed": [],
+      "evidence": [],
+      "unread": []
+    },
+    "E054": {
+      "disputed": [],
+      "evidence": [
+        "file"
+      ],
+      "unread": []
+    },
+    "E055": {
+      "disputed": [
+        "deadline"
+      ],
+      "evidence": [
+        "file",
+        "page"
+      ],
+      "unread": []
+    }
+  }
+}

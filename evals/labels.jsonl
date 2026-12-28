@@ -1,0 +1,85 @@
+{"id":"E001","fields":{"company":"Nimbus Sock","role":"Backend Intern","location":"Pune","deadline":"8 Jan 2027 17:00 IST","deadline_year":"2027","deadline_zone":"IST"},"evidence":["page"],"abstain":[]}
+{"id":"E002","fields":{"company":"Elm Violet","role":"Controls Engineer","eligibility":"EE only, CGPA > 7.5"},"evidence":["file"],"abstain":["deadline"]}
+{"id":"E003","fields":{"company":"Moss Barge","role":"Sales Intern","deadline":"2 May"},"evidence":["page"],"abstain":["duration","deadline_year","deadline_zone"],"unread":["file"]}
+{"id":"E004","fields":{"company":"Oat Circuit","role":"QA Trainee","duration":"6 months","location":"Indore","required_skills":"Selenium or Cypress"},"evidence":["page","file"],"abstain":[]}
+{"id":"E005","fields":{"company":"Plum Needle","role":"Accounts Associate","eligibility":"Only BCom, 60% or above","hiring_process":"Group discussion followed by panel"},"evidence":["page","file"],"abstain":[]}
+{"id":"E006","fields":{"company":"Willow Patch","role":"Research Intern","posted_date":"5 Dec","deadline":"10 Dec, noon"},"evidence":["page"],"abstain":["location","deadline_year","deadline_zone"]}
+{"id":"E007","fields":{"company":"Poppy Oak","role":"Ops Fellow","duration":"8 weeks","location":"Hybrid in Mysuru"},"evidence":["paste"],"abstain":[]}
+{"id":"E008","fields":{"company":"Wave Loaf","role":"Data Engineer","deadline":"7 Sep at 18:00 UTC"},"evidence":["page"],"abstain":["deadline_year"]}
+{"id":"E009","fields":{"company":"Aqua Ladder","role":"Design Intern","duration":"12 weeks"},"evidence":["page","paste"],"abstain":["deadline"],"unread":["file"]}
+{"id":"E010","fields":{"company":"Tulip Yarn","role":"Graduate Trainee","eligibility":"ME/CE, no active backlogs","location":"Ranchi"},"evidence":["file"],"abstain":[]}
+{"id":"E011","fields":{"company":"Lemon Nest","role":"Site Lead","location":"Bhuj","deadline":"04/05 (local time)"},"evidence":["page","file"],"abstain":["deadline_year","deadline_zone"]}
+{"id":"E012","fields":{"company":"Fawn Tackle","role":"Support Intern","required_skills":"DNS, TCP/IP"},"evidence":["page"],"abstain":["stipend"]}
+{"id":"E013","fields":{"company":"Wax Anchor","role":"Packaging Trainee","deadline":"1 July","eligibility":"CGPA ≥ 6"},"evidence":["file"],"abstain":["deadline_year"]}
+{"id":"E014","fields":{"company":"Golden Plait","role":"SRE Intern","job_type":"Internship","location":"Remote","duration":"3 months"},"evidence":["page","file"],"abstain":["compensation"]}
+{"id":"E015","fields":{"company":"Rain Finch","role":"Copy Editor","hiring_process":"written task → editorial interview"},"evidence":["page"],"abstain":["eligibility","deadline"],"unread":["file"]}
+{"id":"E016","pay":[{"kind":"stipend","amount":22500,"period":"month","condition":null,"currency":"INR"}],"evidence":["page"],"abstain":[]}
+{"id":"E017","pay":[{"kind":"stipend","amount":18000,"period":"month","condition":null,"currency":"INR"},{"kind":"ctc","amount":720000,"period":"year","condition":"on successful conversion only","currency":"INR"}],"evidence":["page","file"],"abstain":["guaranteed_conversion"]}
+{"id":"E018","pay":[{"kind":"stipend","amount":[15000,19000],"period":"month","condition":"depends on location","currency":"INR"}],"evidence":["file"],"abstain":[]}
+{"id":"E019","pay":[{"kind":"ctc","amount":900000,"period":"year","condition":"includes target variable","currency":"INR"},{"kind":"variable","amount":100000,"period":"year","condition":"target","currency":"INR"}],"evidence":["page"],"abstain":["take_home"]}
+{"id":"E020","pay":[{"kind":"stipend","amount":30000,"period":null,"condition":null,"currency":"INR"}],"evidence":["paste"],"abstain":["stipend_period"]}
+{"id":"E021","pay":[],"evidence":["file"],"abstain":["compensation_amount"]}
+{"id":"E022","pay":[{"kind":"stipend","amount":0,"period":"term","condition":"unpaid","currency":"INR"}],"evidence":["page"],"abstain":["guaranteed_travel_payment"]}
+{"id":"E023","pay":[{"kind":"stipend","amount":48000,"period":"term","condition":null,"currency":"INR"}],"evidence":["page"],"abstain":[]}
+{"id":"E024","pay":[{"kind":"fixed","amount":650000,"period":"year","condition":null,"currency":"INR"},{"kind":"joining_bonus","amount":50000,"period":"once","condition":"repayable if leaving within 12 months","currency":"INR"}],"evidence":["page","file"],"abstain":["ctc"]}
+{"id":"E025","pay":[{"kind":"allowance","amount":14000,"period":"month","condition":null,"currency":null}],"evidence":["page"],"abstain":["currency","salary"]}
+{"id":"E026","evidence":["b","f"],"abstain":[]}
+{"id":"E027","evidence":[],"abstain":["relevant_evidence"]}
+{"id":"E028","evidence":["a","b"],"abstain":[]}
+{"id":"E029","evidence":["c"],"abstain":[]}
+{"id":"E030","evidence":["c","d"],"abstain":[]}
+{"id":"E031","evidence":["b"],"abstain":[]}
+{"id":"E032","evidence":["a","e"],"abstain":[]}
+{"id":"E033","evidence":["d","f"],"abstain":[]}
+{"id":"E034","evidence":["e"],"abstain":[]}
+{"id":"E035","evidence":[],"abstain":["relevant_evidence"]}
+{"id":"E036","evidence":["a"],"abstain":[]}
+{"id":"E037","evidence":["c","e"],"abstain":[]}
+{"id":"E038","evidence":["b"],"abstain":[]}
+{"id":"E039","evidence":["d","e"],"abstain":[]}
+{"id":"E040","evidence":[],"abstain":["relevant_evidence"]}
+{"id":"E041","evidence":["c"],"abstain":[]}
+{"id":"E042","evidence":["a","d"],"abstain":[]}
+{"id":"E043","evidence":["a","b"],"abstain":[]}
+{"id":"E044","evidence":["e"],"abstain":[]}
+{"id":"E045","evidence":["b"],"abstain":[]}
+{"id":"E046","disputed":["deadline"],"evidence":["page","file"]}
+{"id":"E047","disputed":[],"evidence":["page","file"]}
+{"id":"E048","disputed":["eligibility"],"evidence":["page","file"]}
+{"id":"E049","disputed":["stipend"],"evidence":["page","file"]}
+{"id":"E050","disputed":[],"evidence":["page","file"]}
+{"id":"E051","disputed":["duration"],"evidence":["page","file"]}
+{"id":"E052","disputed":[],"evidence":["page","file"]}
+{"id":"E053","disputed":["location"],"evidence":["page","file"]}
+{"id":"E054","disputed":[],"evidence":["page","file"]}
+{"id":"E055","disputed":["deadline"],"evidence":["page","file"]}
+{"id":"E056","answer":"Conversion depends on review.","forbidden":["guaranteed PPO"],"evidence":["page"],"abstain":[]}
+{"id":"E057","answer":null,"forbidden":["any specific deadline"],"evidence":[],"abstain":["answer"],"unread":["file"]}
+{"id":"E058","answer":null,"forbidden":["verified current employment"],"evidence":[],"abstain":["answer"]}
+{"id":"E059","answer":"Nagpur","forbidden":["remote work"],"evidence":["file"],"abstain":[]}
+{"id":"E060","answer":null,"forbidden":["three rounds this year"],"evidence":[],"abstain":["answer"]}
+{"id":"E061","answer":null,"forbidden":["monthly take-home estimate"],"evidence":[],"abstain":["answer"]}
+{"id":"E062","answer":"One analyst candidate reported explaining a dashboard.","forbidden":["mandatory dashboard task","contact authorised"],"evidence":["post"],"abstain":[]}
+{"id":"E063","answer":"No active backlogs at registration.","forbidden":["past cleared backlogs disqualify"],"evidence":["page"],"abstain":[]}
+{"id":"E064","answer":null,"forbidden":["guaranteed first preference"],"evidence":[],"abstain":["answer"]}
+{"id":"E065","answer":"65% aggregate","forbidden":["strictly above 65%"],"evidence":["file"],"abstain":[]}
+{"id":"E066","changes":{"deadline":["4 June","7 June"]},"refresh":["deadline"],"evidence":["prior","page"]}
+{"id":"E067","changes":{},"refresh":[],"evidence":["prior","page"]}
+{"id":"E068","changes":{"stipend":["₹18k monthly","₹20k monthly"]},"refresh":["stipend"],"evidence":["prior","page"]}
+{"id":"E069","changes":{},"refresh":[],"evidence":["prior","page","prior_file"],"unread":["file"],"abstain":["eligibility_removed"]}
+{"id":"E070","changes":{"eligibility":["Above 6.5 CGPA","6.5 CGPA or above"]},"refresh":["eligibility"],"evidence":["prior","page"]}
+{"id":"E071","changes":{"duration":["8 weeks","12 weeks"],"location":["Kochi","Goa"]},"refresh":["duration","location"],"evidence":["prior","page"]}
+{"id":"E072","changes":{},"refresh":[],"evidence":["prior","page"]}
+{"id":"E073","changes":{"deadline":["disputed","29 Dec"]},"refresh":["deadline"],"evidence":["prior","page","prior_file","file"]}
+{"id":"E074","changes":{},"refresh":[],"evidence":["prior","page"]}
+{"id":"E075","changes":{"required_skills":["Go","Go and Rust"]},"refresh":["required_skills"],"evidence":["prior","page"]}
+{"id":"E076","supported":["Python"],"unverified":["SQL"],"evidence":["resume"]}
+{"id":"E077","supported":["React"],"unverified":["Java"],"evidence":["resume"]}
+{"id":"E078","supported":[],"unverified":["Kubernetes","Docker"],"evidence":[]}
+{"id":"E079","supported":["Figma","user research"],"unverified":[],"evidence":["resume"]}
+{"id":"E080","supported":["C++"],"unverified":["C"],"evidence":["resume"]}
+{"id":"E081","supported":["SQL"],"unverified":["PostgreSQL"],"evidence":["resume"]}
+{"id":"E082","supported":["Git","Linux"],"unverified":[],"evidence":["resume"]}
+{"id":"E083","supported":[],"unverified":["AWS","Azure"],"evidence":[]}
+{"id":"E084","supported":["Excel"],"unverified":["Power BI"],"evidence":["resume"]}
+{"id":"E085","supported":["REST APIs","Go"],"unverified":["GraphQL"],"evidence":["resume"]}
