@@ -36,6 +36,8 @@ function getGeminiService(req: Request): GeminiService {
 
 const app = express();
 const upload = multer({ limits: { fileSize: 25 * 1024 * 1024 } }); // 25 MB
+// PDF.js accepts Uint8Array and reads its exact byte range. Older pdf-parse types only declare Buffer.
+const parsePdfBytes = pdf as (data: Uint8Array) => ReturnType<typeof pdf>;
 
 app.use(express.json({ limit: "15mb" }));
 app.use(express.urlencoded({ extended: true, limit: "15mb" }));
@@ -179,7 +181,7 @@ app.post("/api/extract-pdf", upload.single("file"), async (req: Request, res: Re
   }
 
   try {
-    const data = await pdf(req.file.buffer);
+    const data = await parsePdfBytes(Uint8Array.from(req.file.buffer));
     const fullText = (data.text || "").trim();
 
     if (!fullText) {
@@ -233,7 +235,7 @@ app.post("/api/extract-pdf-from-url", async (req: Request, res: Response) => {
       return;
     }
 
-    const data = await pdf(fetchRes.content);
+    const data = await parsePdfBytes(Uint8Array.from(fetchRes.content));
     const fullText = (data.text || "").trim();
 
     if (!fullText) {
