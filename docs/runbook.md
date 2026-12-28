@@ -1,0 +1,49 @@
+# Runbook and known limitations
+
+## Current verification
+
+| Check | Status |
+| --- | --- |
+| TypeScript build, backend health, and campus matching | Passed locally |
+| PDF upload and text extraction | Passed locally with a generated sample PDF |
+| Reports, tab navigation, and streaming Markdown chat | Passed in browser checks with simulated backend responses |
+| Release preview disclosure and analytics behavior | Verified first-run consent and disabled client analytics in the packaged preview |
+| Unpacked Chromium extension | Preview loaded locally with its service worker and side panel |
+| Live AI provider and v1/v2 evals | Pending. Local fixtures do not verify production model behavior |
+| AWS HTTPS backend | Paused while AWS access is restored |
+| Production HTTPS ZIP and Chrome Web Store submission | Pending a verified deployment, then packaging and Store review |
+
+## Local verification steps
+
+1. Use Node.js 22, Python 3, and Chrome or compatible Chromium 116 or later. From the repository root, run `npm ci --prefix backend`, `npm run build --prefix backend`, then `npm start --prefix backend`.
+2. Open `http://localhost:8000/api/health`. Verify the status is `healthy` and the campus data loads. Check the campus match with `GET /api/campus/match?name=Optum`.
+3. Upload a synthetic, selectable-text PDF to `POST /api/extract-pdf` as multipart field `file`. Check `num_pages` and `extracted_text`. Use a PDF you generated for the check.
+4. Build and unpack the localhost release preview following the [README quick start](../README.md#local-setup). Load it from `chrome://extensions/`. Check the disclosure before continuing, then verify the side panel connects to the local backend.
+5. Review the [listing screenshots](../assets/store-listing/README.md) for the simulated report and chat flow. Reproducing analysis and chat against the real API requires a configured provider. If you have a private Gemini key, use Settings or `backend/.env` and run a fictional manual-entry case. Run `npm test --prefix backend` with a working server-side Gemini key for the existing end-to-end suite.
+6. Use the [eval protocol](eval-report.md) for measured results. Record the code revision, provider, fixture revision and timestamp, and retain only de-identified outputs.
+
+## AWS deployment | Paused
+
+1. Restore authorized AWS access and identify the dedicated EC2 instance. Confirm the intended account, region, host, and access method.
+2. Re-run the production dependency audit and review or remediate the applicable HTML-parser advisories before public exposure. Confirm a private admin key and approved server configuration.
+3. Follow the [AWS release guide](release.md#aws-backend) for the service, Nginx, certificate, and existing GitHub Actions configuration. Keep secrets in the deployment environment or repository secrets. Verify HTTPS, health, a fictional analysis, a full chat stream, and PDF extraction through the public endpoint.
+4. Record the verified public URL and the provider checks in the submission pack. Use the previous known-good revision if a deployment health check fails.
+
+## Chrome Web Store | Pending
+
+1. Point a production package at the verified HTTPS backend using the [release guide](release.md#build-the-chrome-web-store-zip). Test that exact ZIP unpacked, including data consent, supported notice extraction, manual entry, PDF extraction, and chat.
+2. Prepare the listing assets, public privacy-policy URL, single-purpose disclosure, and permission justifications. [Listing assets](../assets/store-listing/README.md) · [Listing draft](release.md#chrome-web-store-draft)
+3. Upload the production ZIP in the Chrome Web Store Developer Dashboard. Complete the Store privacy form and private reviewer instructions. Submit for review when the owner authorizes publication. Record the listing URL after it becomes public.
+
+## Known limitations and troubleshooting
+
+| Issue | What to check |
+| --- | --- |
+| Remaining HTML-parser dependency advisories | The last production audit still reported the Cheerio dependency chain, including `domutils`, `css-what`, and `parse5`, after compatible updates. Run `npm audit --omit=dev --prefix backend` before deployment. Verify extraction and research behavior before any major parser change. |
+| Provider is offline or unconfigured | Health can be healthy with no provider available. Check `/api/llm/status`. Use a working Gemini key or a reachable Ollama instance with the configured model, then retry using fictional input. Never capture keys in the submission. |
+| Unsupported portal or no signed-in session | Use manual entry and a synthetic PDF for review. Automatic notice extraction depends on the supported Thapar portal and the student's existing access. |
+| PDF contains scanned images | Try a selectable-text fixture. OCR is outside the current PDF path. |
+| Sparse campus or research evidence | Verify company identity and source dates. Treat figures as estimates and record unsupported fields as evidence gaps. |
+| Privacy during review | Use synthetic or manually redacted inputs. Demo Privacy masks displayed compensation. It does not redact request payloads or recordings of other fields. |
+
+The release guide retains the paths and service identifiers used by existing deployments. Keep those identifiers aligned with the workflow during any migration. [Architecture](architecture.md)
