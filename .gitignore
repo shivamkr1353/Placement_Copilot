@@ -6,9 +6,17 @@
 .env
 .env.*
 *.env
+*.env.*
+.envrc
 **/.env
 backend/.env
 backend/**/.env
+secrets/
+*.secret
+credentials*.json
+*service-account*.json
+api-key*.json
+api_key*.txt
 
 # --- Private Keys, Certificates & SSH Deploy Keys ---
 *.pem
@@ -83,6 +91,24 @@ scratch/
 data/placement_master_cache.json
 data/*_cache.json
 scripts/benchmark_results.json
+
+# --- Local databases and private research or submission artifacts ---
+*.db
+*.db-*
+*.sqlite*
+*.duckdb
+*.rdb
+*.sql.gz
+*.dump
+private/
+data/local/
+data/raw/
+data/pii/
+data/private/
+docs/discovery-private/
+assets/store-listing/raw/
+/Discovery Student *.pdf
+/*project guidelines*3 week program.docx
 
 # --- Operating System Files ---
 .DS_Store
