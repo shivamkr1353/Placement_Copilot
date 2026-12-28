@@ -1,104 +1,72 @@
 # Placement Copilot
 
-[![Build and tests](https://github.com/shivamkr1353/Placement_Copilot/actions/workflows/backend.yml/badge.svg?branch=main)](https://github.com/shivamkr1353/Placement_Copilot/actions/workflows/backend.yml)
+**AI-Powered Placement Portal & Career Assistant**
 
-**Placement Copilot is a Chrome extension that analyses job postings on [RecruitSage](https://recruit.thapar.edu/), TIET’s placement portal.** It helps students decide which opportunities to pursue, what to prepare for each role and how to keep their applications up to date in Notion.
+Placement Copilot is a Chrome extension for students using the Thapar Institute of Engineering and Technology (TIET) placement portal. It opens a side panel beside a placement notice, extracts the job details, and builds a company research and interview-preparation report. You can also enter a company and role manually.
 
-The goal is to bring **multiple AI agents and agentic retrieval-augmented generation (RAG)** into the job page. The [multi-agent design](docs/architecture.md#evidence-and-tool-decisions) covers company research, past interview experiences, campus hiring trends and employee reviews. It uses the job description and the student’s resume to guide personalised preparation recommendations.
+## Features
 
-[Try the extension](#try-the-chrome-side-panel) · [Research architecture](#research-architecture) · [Watch the demo](docs/demo/placement-copilot.mp4) · [Evaluation](evals/REPORT.md) · [Local setup](docs/local-setup.md)
+- Auto-fill company, role, compensation, and eligibility from placement notices, with PDF extraction for attached job descriptions.
+- Review a 17-point risk audit, estimated take-home pay, and company culture signals.
+- Look up previous campus drives, hiring outcomes, and past interview questions.
+- Open pre-filtered LinkedIn searches for TIET alumni and compare campus questions with web-researched interview prep.
+- Ask follow-up questions in a streaming AI chat. The side panel supports light and dark themes and can blur compensation figures for demos.
 
-## What you can do in Chrome
+## Tech stack
 
-| Task | How it works |
+| Layer | Technology |
 | --- | --- |
-| **Analyse a posting** | Scan one open job, including loaded sections below the fold. Review the inline description and optionally include a linked file or pasted notice. Trace the brief back to individual source lines. |
-| **Check resume fit** | Compare selected project or experience lines with verified requirements. See which skills have supporting examples and which ones need a closer look. Resume text stays in the panel. |
-| **Compare opportunities** | Save encrypted reports and compare shared skills, locations, deadlines, monthly stipends and compensation on conversion. |
-| **Detect changes** | Rescan a saved job and inspect changes before replacing the previous report. Missing evidence stays visible. |
-| **Track applications in Notion** | Choose application and company databases, preview mapped fields and approve each save or revision. Copilot checks the destination again before writing. |
+| Side panel | Chrome Extensions Manifest V3, JavaScript, HTML, CSS, Marked, Mermaid |
+| Backend | Node.js, TypeScript, Express, Cheerio, and PDF Parse |
+| AI and web research | Google Gemini, Ollama, Tavily (optional), and DuckDuckGo |
+| Campus data | JSON and CSV datasets plus the placement workbook in `data/` |
+| Optional services | Redis or Upstash REST for caching, Upstash Vector for retrieval, Langfuse and PostHog for observability |
 
-[![Comparison of two synthetic roles, including required skills, monthly stipends and pay on conversion](docs/demo/compare-roles.png)](docs/demo/placement-copilot.mp4)
+## Local setup
 
-*The demo compares two fictional roles. Both require Rust. The analyst role also lists Lua, while the engineering role lists Kotlin. The panel cites the source of each shared skill.*
+1. Install Node.js 22 and npm. Use a Chromium browser that supports Manifest V3 side panels, such as Chrome.
+2. Create `backend/.env` with the settings you need. For Gemini, set `GEMINI_API_KEY` there or enter a key in the extension’s **Settings**. For Ollama, install and start Ollama, run `ollama pull qwen2.5:7b`, and select Ollama in the side panel.
+3. From the repository root, install dependencies and start the development server.
 
-## Research architecture
+   ```sh
+   cd backend
+   npm ci
+   npm run dev
+   ```
 
-The current prototype runs the **research coordinator separately from the Chrome panel**. It can search approved records in parallel, retry an unsuccessful branch and retain the evidence that other branches found. Connecting those results to the panel and generating personalised preparation recommendations are still in development. The current resume check uses literal skill matching.
+   The server defaults to `http://localhost:8000`. Check `/api/health` for backend and campus data status. With Bash, `./run_backend.sh` starts the same development server from the repository root after dependencies are installed.
 
-```mermaid
-flowchart TD
-    job["Employer, role, campus and hiring cycle"] --> coordinator["Research coordinator"]
-    coordinator --> company["Company products and employee reviews"]
-    coordinator --> interviews["Past interview rounds"]
-    coordinator --> campus["Campus hiring records"]
-    coordinator --> alumni["Approved public alumni search"]
-    company --> verify["Check claims against cited sources"]
-    interviews --> verify
-    campus --> verify
-    alumni --> verify
-    verify --> report["Job-specific research with gaps flagged"]
-    report -. planned integration .-> plan["Personalised preparation in Chrome"]
-    fit["Private resume fit"] -.-> plan
-```
+4. To connect the extension to your local server, switch `BACKEND_URL` in `extension/sidepanel/sidepanel.js` to the existing localhost value. Add `"http://localhost/*"` to `host_permissions` in your local copy of `extension/manifest.json`. If you use a different port, update `BACKEND_URL` to match.
+5. Open `chrome://extensions/`, enable **Developer mode**, click **Load unpacked**, and select `extension/`. Reload the extension after local manifest or script edits.
+6. Sign in to the TIET placement portal, open a company drive, and click **Placement Copilot** in the portal or the Chrome toolbar. Confirm the extracted details, choose a provider, and click **Analyze Company**.
 
-- **Company research** groups employee opinions by theme, distinguishes them from official product information and counts reposts once. [Business research](backend/app/business.py)
-- **Interview research** ranks relevant rounds using keywords and topic similarity. It can reformulate an empty query while retaining the job and access filters. [Interview retrieval](backend/app/interviews.py)
-- **Campus hiring** looks up permitted records for an employer, campus, year and role. It reports a hiring count only when the available totals agree. Cross-year trends need comparable historical data. [Campus evidence](backend/app/campus.py)
-- **Alumni research** offers manual LinkedIn searches. With approved provider access, a model can suggest a permitted role synonym after an empty search. The student reviews any connection draft and sends it manually. [Alumni setup](docs/alumni.md)
+From `backend/`, use `npm run build` and `npm start` for a compiled server. Run `npm test` for the end-to-end suite, which requires a working `GEMINI_API_KEY` for drive extraction, analysis, and chat.
 
-[Research coordinator](backend/app/research.py) · [Verification tests](backend/tests/test_verification.py) · [Current extension architecture](docs/handover.md#what-works-locally)
+See the campus data guide for the expected dataset formats. [Campus data guide](data/README.md)
 
-## Demo and case study
+## Environment variables
 
-The [two-minute walkthrough](docs/demo/placement-copilot.mp4) shows the built panel and local FastAPI service using fictional jobs and a simulated Notion workspace. Follow a student checking resume evidence, comparing roles, reviewing a revised notice and preserving a personal note. Download the MP4 if GitHub opens a file page.
+The backend reads `backend/.env` before the repository-root `.env`. Existing process environment values take precedence.
 
-The [case study](docs/case-study.md) explains a capture bug that prevented a two-track posting from reaching the Notion preview. It includes a comparison of the parser before and after the fix.
+| Variable | Default or purpose |
+| --- | --- |
+| `PORT` | `8000` |
+| `DEFAULT_LLM_PROVIDER` | `gemini`. Set to `ollama` for the local backend default. |
+| `GEMINI_API_KEY` | Server-side key for Gemini requests. |
+| `OLLAMA_BASE_URL` | `http://localhost:11434` |
+| `OLLAMA_MODEL` | `qwen2.5:7b` |
+| `TAVILY_API_KEY` | Optional Tavily search key. |
+| `CACHE_ENABLED`, `CACHE_TTL_SECONDS` | `true` and `21600` |
+| `REDIS_URL`, `UPSTASH_REDIS_URL` | Optional Redis connection URL. `UPSTASH_REDIS_URL` is the fallback alias. |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional Upstash Redis REST credentials. |
+| `RAG_ENABLED` | `true` |
+| `UPSTASH_VECTOR_REST_URL`, `UPSTASH_VECTOR_REST_TOKEN` | Optional Upstash Vector credentials. |
+| `ADMIN_SECRET_KEY` | Key for administrative cache clearing. Set a private value for deployments. |
+| `LANGFUSE_SECRET_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_BASE_URL` | Optional tracing credentials. The default host is `https://cloud.langfuse.com`. |
+| `POSTHOG_API_KEY`, `POSTHOG_HOST`, `DEBUG_TELEMETRY` | Optional telemetry configuration. The default host is `https://us.i.posthog.com`. Set `DEBUG_TELEMETRY=true` for debug logging. |
 
-## Job extraction results
+## Brand assets
 
-Both saved checkpoints scored **25 of 85** labelled synthetic cases. The same eight cases passed every check at both checkpoints. The remaining 60 cases have no predictions from this runner.
+The SVG source, favicon, Chrome toolbar icons, and bundled Inter font are in `extension/public/assets/`. To regenerate the icons after editing the SVG, install `sharp-cli@5` and run `python scripts/generate_icons.py` from the repository root.
 
-| Measure | A9 baseline | T4 checkpoint |
-| --- | ---: | ---: |
-| Notice field F1 across 15 notices | 0.4889 | 0.4889 |
-| Conflict F1 across 10 cases | 0.8333 | 0.8333 |
-| Exact cases, including source checks | 8/25 | 8/25 |
-
-The scorer found one missed conflict and one false alarm at each checkpoint. The [evaluation report](evals/REPORT.md) explains the failures, label quality and the latest reproduction.
-
-## Run the rehearsal
-
-Use Python 3.13, uv, Node.js 22.17 and desktop Chrome. From a fresh checkout in PowerShell, run the following commands. The rehearsal supplies its own FastAPI test client and simulated workspace.
-
-```powershell
-Set-Location backend
-uv sync --locked
-Set-Location ../extension
-npm.cmd ci --no-audit --no-fund
-npm.cmd run build
-node --test --test-reporter=dot tests/notion-demo.mjs
-```
-
-A single dot and exit code 0 mean the browser test passed. It checks a mismatched role, a declined preview, a lost create response and a corrected notice. It verifies one application, one company page and a preserved personal note. [Browser steps](extension/tests/notion-demo.mjs) · [Workspace checks](backend/tests/notion_demo.py)
-
-## Try the Chrome side panel
-
-After the build, run the local API from the repository root in a second PowerShell window.
-
-```powershell
-Set-Location backend
-uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
-```
-
-1. Check [readiness](http://127.0.0.1:8000/api/v1/ready). In `chrome://extensions`, enable Developer mode and load `extension/dist` unpacked.
-2. Open an authorised [RecruitSage](https://recruit.thapar.edu/) job. Click the extension icon, select **Scan job**, review the excerpts and choose **Confirm & create brief**.
-3. To try a real workspace, follow the [Notion configuration guide](docs/notion.md). Check the two destinations and stop at **Preview Notion changes** to inspect the proposal.
-
-[Full setup and troubleshooting](docs/local-setup.md) · [Architecture and runbook](docs/handover.md) · [Test workflow](.github/workflows/backend.yml)
-
-## Privacy and current limits
-
-Copilot runs locally. The automated workflow uses simulated OAuth and Notion responses. Live workspace updates, live search providers and authenticated cloud access still need verification. Review excerpts before sending them to the local API and keep resume content in the private fit control. If a save times out, use **Check save status** to avoid duplicates. [Recovery guide](docs/notion.md#recovery-and-limits)
-
-The project measures usefulness by comparing how long students take to research and save a role while meeting the same accuracy checks. Paired student trials are still pending. [User research](docs/discovery/problem-statement.md) · [Measurement method](docs/discovery/baseline-measurement.md)
+[Privacy policy](PRIVACY_POLICY.md)

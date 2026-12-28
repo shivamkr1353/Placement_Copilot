@@ -1,9 +1,0 @@
-services:
-  backend:
-    build: ./backend
-    ports:
-      - "127.0.0.1:8000:8000"
-    environment:
-      COPILOT_ENVIRONMENT: development
-      COPILOT_DOCS_ENABLED: "true"
-      COPILOT_REQUEST_TIMEOUT_SECONDS: ${COPILOT_REQUEST_TIMEOUT_SECONDS:-10}

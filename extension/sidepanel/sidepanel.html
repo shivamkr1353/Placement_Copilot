@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Placement Copilot</title>
+  <meta name="description" content="AI-Powered Placement Portal &amp; Career Assistant">
+  <meta name="color-scheme" content="dark light">
+  <meta property="og:title" content="Placement Copilot">
+  <meta property="og:description" content="AI-Powered Placement Portal &amp; Career Assistant">
+  <link rel="icon" type="image/svg+xml" href="../public/assets/favicon.svg">
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-nav">
+      <svg class="brand-route" viewBox="0 0 340 144" fill="none" aria-hidden="true">
+        <g id="placement-route">
+          <path d="M0 143h84l56-56h76l37-37h87M119 144l43-43h69l56-56h53M181 144l25-25h63l32-32h39M241 144l32-32h67M96 0l54 54h46l22-22h122" stroke="currentColor"/>
+          <path d="M48 143h40l56-56h72l37-37h45" stroke="#67E8F9" stroke-width="2"/>
+          <g fill="#67E8F9">
+            <circle cx="144" cy="87" r="3"/>
+            <circle cx="253" cy="50" r="3"/>
+            <circle cx="298" cy="50" r="5"/>
+          </g>
+        </g>
+      </svg>
+      <div class="nav-brand">
+        <img src="../public/assets/placement-copilot.svg" alt="" class="brand-logo-img">
+        <div class="brand-copy">
+          <h1 class="brand-name">Placement Copilot</h1>
+          <p class="brand-tagline">AI-Powered Placement Portal &amp; Career Assistant</p>
+        </div>
+      </div>
+      <div class="nav-actions">
+
+        <div class="status-indicator" id="status-container" title="System Status">
+          <span class="status-dot" id="system-dot"></span>
+          <span class="status-label" id="system-label">Connecting</span>
+        </div>
+        <button id="btn-privacy-toggle" class="btn-theme-toggle is-privacy-active" title="Demo Privacy Mode: Salary and compensation blurred (Click to toggle)" aria-label="Toggle Demo Privacy Mode">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+        </button>
+        <button id="btn-settings" class="btn-theme-toggle" title="Settings" aria-label="Open Settings">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+        <button id="btn-theme-toggle" class="btn-theme-toggle" title="Switch to Light Mode" aria-label="Toggle Light / Dark Mode">
+          <svg class="theme-icon-sun" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          <svg class="theme-icon-moon rs-hidden" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal-overlay" class="settings-overlay rs-hidden" role="dialog" aria-modal="true" aria-label="Settings">
+      <div class="settings-modal">
+        <div class="settings-modal-header">
+          <span class="settings-modal-title">Settings</span>
+          <button id="btn-settings-close" class="btn-theme-toggle" aria-label="Close Settings">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="settings-modal-body">
+          <div class="settings-section">
+            <label class="settings-label" for="input-gemini-key">Gemini API Key</label>
+            <p class="settings-hint">Your key is stored locally in the browser only and never sent to any server other than Google's API.</p>
+            <div class="settings-key-row">
+              <input type="password" id="input-gemini-key" class="settings-input" placeholder="Paste your Gemini API key here" autocomplete="off" spellcheck="false" />
+              <button id="btn-toggle-key-visibility" class="btn-theme-toggle" title="Show / hide key" aria-label="Toggle key visibility">
+                <svg id="icon-eye-show" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                <svg id="icon-eye-hide" class="rs-hidden" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+              </button>
+            </div>
+            <div id="settings-key-status" class="settings-key-status rs-hidden"></div>
+            <div class="settings-actions">
+              <button id="btn-save-api-key" class="btn-analyze">Save Key</button>
+              <button id="btn-clear-api-key" class="btn-micro">Clear Key</button>
+            </div>
+            <p class="settings-hint">Don't have a key? <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Get one free from Google AI Studio</a></p>
+          </div>
+          <div class="settings-section" style="margin-top: 14px; border-top: 1px solid var(--border-subtle); padding-top: 12px;">
+            <label class="settings-label">Guided Product Tours</label>
+            <p class="settings-hint">Want to see the step-by-step walkthrough of features again?</p>
+            <div class="settings-actions">
+              <button id="btn-restart-tour" class="btn-micro" style="padding: 6px 12px; font-weight: 500;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+                Restart Onboarding Tour
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Context & Query Bar -->
+    <section class="context-panel" aria-labelledby="target-panel-title">
+      <div class="panel-header">
+        <div class="panel-header-left">
+          <h2 id="target-panel-title" class="panel-caption">Placement brief</h2>
+          <span id="ai-extract-badge" class="badge-ai rs-hidden">AI Parsed</span>
+        </div>
+        <div class="panel-header-actions">
+          <button type="button" id="btn-sync-page" class="btn-micro" title="Auto-fill details from this page">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+            Auto-Fill
+          </button>
+          <button type="button" id="btn-clear-target" class="btn-micro" title="Clear all input fields">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            Clear
+          </button>
+          <button type="button" id="btn-toggle-query-panel" class="btn-micro" title="Show or hide form">
+            <span id="toggle-query-panel-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Summary Pill (visible when query panel is collapsed) -->
+      <div id="query-panel-collapsed-bar" class="query-collapsed-bar rs-hidden">
+        <div class="query-collapsed-info">
+          <span id="query-collapsed-title" class="query-collapsed-title">No company targeted yet</span>
+          <span id="query-collapsed-ctc" class="query-collapsed-sub"></span>
+        </div>
+        <button type="button" id="btn-expand-query-panel" class="btn-micro btn-micro-accent" title="Reopen form">
+          Edit Target
+        </button>
+      </div>
+
+      <!-- Collapsible Query Panel Body -->
+      <div id="query-panel-body" class="query-panel-body">
+        <div class="input-stack">
+          <section class="brief-section" aria-labelledby="job-details-heading">
+            <h3 id="job-details-heading" class="brief-heading">Job details</h3>
+            <div class="input-field">
+              <label for="input-company">Company</label>
+              <input type="text" id="input-company" placeholder="e.g. Optum, D. E. Shaw, JPMorgan, Marquardt..." autocomplete="off" spellcheck="false">
+            </div>
+            <div class="input-row">
+              <div class="input-field">
+                <label for="input-role">Profile / Role</label>
+                <input type="text" id="input-role" placeholder="e.g. Graduate Trainee / SDE" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="input-field">
+                <label for="input-ctc">Stated CTC</label>
+                <input type="text" id="input-ctc" placeholder="e.g. 6.50 - 7.50 LPA" autocomplete="off" spellcheck="false">
+              </div>
+            </div>
+
+            <div class="input-row-3">
+              <div class="input-field">
+                <label for="input-location">Location</label>
+                <input type="text" id="input-location" placeholder="e.g. Pune" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="input-field">
+                <label for="input-job-type">Job Type</label>
+                <input type="text" id="input-job-type" placeholder="Full Time" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="input-field">
+                <label for="input-deadline">Deadline</label>
+                <input type="text" id="input-deadline" placeholder="e.g. 28 Sep" autocomplete="off" spellcheck="false">
+              </div>
+            </div>
+
+            <div class="input-field input-field-highlight">
+              <label for="input-probation">
+                <span>Probation / Bond / Service Terms</span>
+                <span class="label-tag">Safety Check</span>
+              </label>
+              <input type="text" id="input-probation" placeholder="e.g. 1-year probation with review / 2-year bond" autocomplete="off" spellcheck="false">
+            </div>
+
+            <div class="input-field">
+              <label for="input-eligibility">Eligibility & Branches Allowed</label>
+              <input type="text" id="input-eligibility" placeholder="e.g. B.Tech / M.Tech (COE, ECE, CSED), Min 60%" autocomplete="off" spellcheck="false">
+            </div>
+
+            <div class="input-field">
+              <label for="input-skills">Key Technical Skills / Tech Stack</label>
+              <input type="text" id="input-skills" placeholder="e.g. Network Security, Python, ISO 27001, Linux" autocomplete="off" spellcheck="false">
+            </div>
+
+          </section>
+
+          <section class="brief-section brief-material" aria-labelledby="supporting-material-heading">
+            <h3 id="supporting-material-heading" class="brief-heading">Supporting material</h3>
+            <div class="collapsible-section">
+              <button id="btn-toggle-jd" type="button" class="btn-link">
+                <span id="toggle-jd-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg></span> View Full Job Description
+              </button>
+              <div id="jd-drawer" class="rs-hidden">
+                <textarea id="input-jd" rows="3" placeholder="Full job description text or drive notes..." autocomplete="off" spellcheck="false"></textarea>
+              </div>
+            </div>
+
+            <!-- Additional Drive Details & Dropdown Intel (Auto-extracted bullet points) -->
+            <div class="input-field">
+              <label for="input-additional-notes">Placement notes</label>
+              <textarea id="input-additional-notes" rows="6" placeholder="Add selection rounds, CGPA cutoffs, salary breakdowns, or important dates. Auto-filled portal details appear here." autocomplete="off" spellcheck="false"></textarea>
+            </div>
+
+            <!-- Auto-detected Portal PDFs / Documents Badge & Quick Ingestion -->
+            <div id="detected-docs-container" class="detected-docs-card" style="display:none; margin-top: 6px;">
+              <div class="detected-docs-header">
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span class="detected-docs-title">Found PDFs & Documents</span>
+                </div>
+                <span id="detected-docs-count" class="badge-mini">0 Found</span>
+              </div>
+              <p class="detected-docs-subtext">Attached JD or salary PDFs found on this page. Click to use:</p>
+              <div id="detected-docs-list" class="detected-docs-chips"></div>
+            </div>
+
+            <!-- Additional Context & PDF Attachment Section -->
+            <div class="collapsible-section">
+              <button id="btn-toggle-extra-ctx" type="button" class="btn-link">
+                <span id="toggle-extra-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg></span> Upload PDF Notice or Offer Letter (Optional)
+              </button>
+
+              <div id="extra-ctx-drawer" class="rs-hidden" style="margin-top: 8px;">
+                <!-- PDF Upload Zone -->
+                <div class="pdf-upload-container">
+                  <input type="file" id="input-pdf-file" accept="application/pdf" style="display:none;">
+
+                  <div id="pdf-dropzone" class="pdf-dropzone">
+                    <div class="pdf-drop-text">
+                      <span style="font-weight:600; color:var(--text-primary); font-size:11.5px;">Upload Placement Notice or Offer Letter (PDF)</span>
+                      <span style="font-size:10px; color:var(--text-muted);">Click to browse or drag & drop (PDF up to 25MB)</span>
+                    </div>
+                  </div>
+
+                  <!-- Uploaded PDF Status Badge -->
+                  <div id="pdf-status-badge" class="pdf-status-card" style="display:none; margin-top:6px;">
+                    <div class="pdf-badge-left">
+                      <div class="pdf-badge-info">
+                        <span id="pdf-filename" class="pdf-filename">Notice.pdf</span>
+                        <span id="pdf-meta" class="pdf-meta">Analyzing...</span>
+                      </div>
+                    </div>
+                    <button type="button" id="btn-remove-pdf" class="btn-icon" title="Remove PDF"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+                  </div>
+
+                  <!-- Auto-parse checkbox -->
+                  <div style="display:flex; align-items:center; gap:6px; margin-top:7px; margin-bottom:8px;">
+                    <input type="checkbox" id="chk-auto-parse-pdf" checked style="accent-color:var(--accent-blue); cursor:pointer;">
+                    <label for="chk-auto-parse-pdf" style="font-size:10.5px; color:var(--text-secondary); cursor:pointer; margin:0;">
+                      Auto-fill details from PDF using AI
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <button id="btn-analyze" class="btn-primary">
+          <span class="btn-text">Analyze Company</span>
+          <kbd class="btn-shortcut" aria-hidden="true">Ctrl+Enter</kbd>
+          <svg class="analyze-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+        </button>
+      </div> <!-- /#query-panel-body -->
+    </section>
+
+    <!-- Progress State -->
+    <div id="progress-container" class="progress-panel rs-hidden">
+      <div class="progress-bar-container">
+        <div class="progress-bar-indeterminate"></div>
+      </div>
+      <div class="progress-info">
+        <span class="progress-status" id="progress-status-title">Researching company...</span>
+        <span class="progress-counter" id="progress-step-counter">Step 1 of 6</span>
+      </div>
+      <div class="stepper-list">
+        <div class="stepper-item is-active" id="step-1">
+          <span class="step-num">01</span>
+          <span class="step-label">Read Job Posting</span>
+        </div>
+        <div class="stepper-item" id="step-2">
+          <span class="step-num">02</span>
+          <span class="step-label">Check College Records</span>
+        </div>
+        <div class="stepper-item" id="step-3">
+          <span class="step-num">03</span>
+          <span class="step-label">Search Reddit & Student Posts</span>
+        </div>
+        <div class="stepper-item" id="step-4">
+          <span class="step-num">04</span>
+          <span class="step-label">Read Employee Reviews</span>
+        </div>
+        <div class="stepper-item" id="step-5">
+          <span class="step-num">05</span>
+          <span class="step-label">Check Red Flags & Traps</span>
+        </div>
+        <div class="stepper-item" id="step-6">
+          <span class="step-num">06</span>
+          <span class="step-label">Create Final Report</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error Notice -->
+    <div id="error-banner" class="notice-banner notice-error rs-hidden"></div>
+
+    <!-- Main Content Area (Company Report) -->
+    <main id="dossier-container" class="dossier-shell rs-hidden">
+      <!-- Executive Summary -->
+      <section class="summary-hero" id="verdict-card" aria-labelledby="analysis-heading">
+        <svg class="brand-route report-route" viewBox="0 0 340 144" fill="none" aria-hidden="true">
+          <use href="#placement-route"/>
+        </svg>
+        <div class="hero-header">
+          <div class="report-title">
+            <img src="../public/assets/placement-copilot.svg" alt="" class="hero-logo">
+            <h2 id="analysis-heading">Company analysis</h2>
+          </div>
+          <button id="btn-reset-company" class="btn-micro" title="Clear report and analyze a new company">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 .49-3.5"></path></svg>
+            New Company
+          </button>
+        </div>
+        <p class="hero-verdict" id="verdict-summary"></p>
+        <div class="hero-badges">
+          <span class="tag-fit" id="fit-badge">Good Fit</span>
+          <span class="tag-provider-badge" id="hero-provider-badge">Gemini</span>
+          <span class="tag-meta" id="sources-count">13 sources</span>
+        </div>
+      </section>
+
+      <!-- AI Audit Quality & Evaluation Metrics Card -->
+      <section class="eval-card" id="evaluation-card" style="display:none; margin-bottom: 12px;">
+        <div class="eval-header">
+          <div class="eval-title-wrap">
+            <span class="eval-title">Report Accuracy Check</span>
+            <span id="eval-grade-badge" class="eval-badge">Grade A+ (90%)</span>
+          </div>
+          <span id="eval-overall-score" class="eval-score-text">Verified</span>
+        </div>
+        <p class="eval-verdict-text" id="eval-verdict-summary"></p>
+        <div class="eval-metrics-grid" id="eval-metrics-grid"></div>
+        <div id="eval-notes-container" class="eval-notes-box" style="display:none;">
+          <div class="eval-notes-title">Verification Notes:</div>
+          <ul id="eval-notes-list" class="eval-notes-list"></ul>
+        </div>
+      </section>
+
+      <!-- Navigation Tabs (Simple & Clear) -->
+      <nav class="segmented-control" role="tablist" aria-label="Analysis sections">
+        <button class="segment-btn is-active" data-tab="tab-compensation">Salary</button>
+        <button class="segment-btn" data-tab="tab-campus">Last Year Hiring</button>
+        <button class="segment-btn" data-tab="tab-prep">Prep Guide</button>
+        <button class="segment-btn" data-tab="tab-culture">Culture</button>
+        <button class="segment-btn" data-tab="tab-alumni">Alumni</button>
+        <button class="segment-btn" data-tab="tab-chat">Ask AI</button>
+        <button class="segment-btn" data-tab="tab-redflags">Red Flags</button>
+      </nav>
+
+      <!-- Panes -->
+      <div class="tab-content">
+        <!-- 1. Compensation (Active Default) -->
+        <div class="tab-pane is-active" id="tab-compensation">
+          <div class="demo-privacy-banner" id="demo-privacy-banner">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <span id="demo-privacy-banner-text">Demo Recording Mode: Salary and compensation values are blurred</span>
+          </div>
+          <div class="pane-caption">Salary & Monthly Take-Home Pay</div>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-label">Stated CTC</span>
+              <span class="metric-val" id="comp-ctc">-</span>
+            </div>
+            <div class="metric-card metric-card-highlight">
+              <span class="metric-label">Est. In-Hand (Mo)</span>
+              <span class="metric-val metric-val-green" id="comp-inhand">-</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Base Salary</span>
+              <span class="metric-val" id="comp-base">-</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Variable / Stock</span>
+              <span class="metric-val" id="comp-variable">-</span>
+            </div>
+          </div>
+
+          <div class="info-group">
+            <div class="group-title">Bond & Commitment Period</div>
+            <div class="group-content" id="comp-bond">None detected</div>
+          </div>
+
+          <div class="info-group">
+            <div class="group-title">Salary Deductions & Conditions</div>
+            <ul class="data-list" id="comp-traps-list"></ul>
+          </div>
+        </div>
+
+        <!-- 2. Last Year Hiring Statistics -->
+        <div class="tab-pane" id="tab-campus">
+          <div class="pane-caption">Last Year Hiring & Placement Statistics</div>
+          <div id="campus-status-banner" class="status-callout"></div>
+          <div id="campus-visits-container" class="item-stack"></div>
+        </div>
+
+        <!-- 3. Culture -->
+        <div class="tab-pane" id="tab-culture">
+          <div class="pane-caption">Work Culture & Employee Reviews</div>
+          <div class="sentiment-card">
+            <div class="sentiment-row">
+              <span class="sentiment-label">Aggregated Rating</span>
+              <span class="sentiment-score" id="culture-rating">3.8 / 5.0</span>
+            </div>
+            <div class="sentiment-block">
+              <span class="block-label">Work-Life Balance</span>
+              <p id="culture-wlb" class="block-text">-</p>
+            </div>
+            <div class="sentiment-block" id="culture-salary-block" style="display:none;">
+              <span class="block-label">Salary Hikes & Appraisals</span>
+              <p id="culture-salary" class="block-text">-</p>
+            </div>
+            <div class="sentiment-block">
+              <span class="block-label">What Engineers Say on Reddit</span>
+              <p id="culture-reddit" class="block-text">-</p>
+            </div>
+          </div>
+          
+          <!-- Top 3-4 Review Sources (AmbitionBox, Glassdoor, Reddit, Indeed) -->
+          <div class="culture-sources-header">
+            <span class="pane-caption" style="margin:0;">Verified Review Portals</span>
+            <span class="sources-count-badge">Top 3-4 Direct Links</span>
+          </div>
+          <div id="culture-sources-list" class="review-sources-grid"></div>
+
+          <div class="pros-cons-grid">
+            <div class="aspect-panel aspect-positive">
+              <div class="aspect-title">What Employees Like (Pros)</div>
+              <ul class="data-list" id="culture-pros"></ul>
+            </div>
+            <div class="aspect-panel aspect-negative">
+              <div class="aspect-title">What Employees Dislike (Cons)</div>
+              <ul class="data-list" id="culture-cons"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Alumni & Senior Network -->
+        <div class="tab-pane" id="tab-alumni">
+          <div class="pane-caption">Thapar Alumni & Senior Network</div>
+          <p class="pane-helper">Connect directly with verified seniors from Thapar Institute of Engineering and Technology:</p>
+          <div id="alumni-links-list" class="alumni-stack"></div>
+        </div>
+
+        <!-- 5. Prep Guide -->
+        <div class="tab-pane" id="tab-prep">
+          <div class="pane-caption">Interview Preparation & Past Questions</div>
+          
+          <!-- Role & Company Target Header Banner -->
+          <div id="prep-role-target-banner" class="prep-target-banner">
+            <div class="prep-target-head">
+              <div class="prep-target-info">
+                <div class="prep-target-company" id="prep-target-company-name">Target Company</div>
+                <div class="prep-target-role" id="prep-target-role-name">Target Role</div>
+              </div>
+            </div>
+            <p class="prep-target-note">Topics, interview tips, and questions below are specifically for this company and role.</p>
+          </div>
+
+          <!-- Question Category Switcher / Filter Pills -->
+          <div class="prep-qbank-nav">
+            <div class="prep-qbank-tabs">
+              <button type="button" class="prep-qtab-btn active" id="btn-show-all-questions" data-target="all">
+                <span>All Questions</span>
+                <span class="badge-mini" id="total-questions-badge">0</span>
+              </button>
+              <button type="button" class="prep-qtab-btn" id="btn-show-db-questions" data-target="database">
+                <span>Actual Database</span>
+                <span class="badge-mini" id="db-questions-tab-badge">0</span>
+              </button>
+              <button type="button" class="prep-qtab-btn" id="btn-show-web-questions" data-target="web">
+                <span>Web Researched</span>
+                <span class="badge-mini" id="web-questions-tab-badge">0</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Section 1: Actual Database of Last Year Questions -->
+          <div class="info-group prep-qgroup-db" id="group-database-questions">
+            <div class="group-title-row">
+              <span class="group-title">Actual Database of Last Year Questions</span>
+              <span class="group-title-tag badge-tiet-tag" id="database-questions-count-badge">0 Questions</span>
+            </div>
+            <p class="section-subtitle" style="font-size:10.5px; color:var(--text-muted); margin:2px 0 8px 0;">
+              Verified questions asked during previous campus placement drives from official college records.
+            </p>
+            <div id="prep-database-questions-stack" class="prep-questions-divided-stack"></div>
+          </div>
+
+          <!-- Section 2: Web Researched Questions -->
+          <div class="info-group prep-qgroup-web" id="group-web-questions">
+            <div class="group-title-row">
+              <span class="group-title">Web Researched Questions</span>
+              <span class="group-title-tag badge-web-tag" id="web-questions-count-badge">0 Questions</span>
+            </div>
+            <p class="section-subtitle" style="font-size:10.5px; color:var(--text-muted); margin:2px 0 8px 0;">
+              Real technical interview questions mined from GeeksforGeeks archives, LeetCode Discuss, and online technical rounds.
+            </p>
+            <div id="prep-web-questions-stack" class="prep-questions-divided-stack"></div>
+          </div>
+
+          <!-- Cross-Campus Recruitment Insights Alert -->
+          <div id="prep-campus-alert" class="prep-alert-banner" style="display:none; margin-bottom: 12px;">
+            <div class="prep-alert-header">
+              <span class="prep-alert-title">Hiring Patterns at Other Engineering Colleges</span>
+            </div>
+            <p id="prep-cross-campus-text" class="prep-alert-text">Analyzing previous recruitment drives across Thapar, DTU, NSUT, and NIT campuses...</p>
+          </div>
+
+          <!-- 3. Topic Weight Distribution Matrix -->
+          <div class="info-group">
+            <div class="group-title-row">
+              <span class="group-title">Most Important Topics to Revise</span>
+              <span class="group-title-tag">High Priority</span>
+            </div>
+            <div id="prep-topic-matrix-stack" class="prep-matrix-stack"></div>
+          </div>
+
+          <!-- 4. Concrete Coding Problem Archetypes -->
+          <div class="info-group">
+            <div class="group-title-row">
+              <span class="group-title">Common Coding Problems & Questions</span>
+              <span class="group-title-tag">LeetCode / GFG</span>
+            </div>
+            <div id="prep-archetypes-stack" class="prep-archetypes-stack"></div>
+          </div>
+
+          <!-- 5. Core CS Technical Deep Dive -->
+          <div class="info-group">
+            <div class="group-title-row">
+              <span class="group-title">Important Core CS Concepts</span>
+              <span class="group-title-tag">Core Subjects</span>
+            </div>
+            <div id="prep-core-cs-stack" class="prep-core-cs-stack"></div>
+          </div>
+
+          <!-- 6. Round-by-Round Strategy & Traps -->
+          <div class="info-group">
+            <div class="group-title-row">
+              <span class="group-title">Round-by-Round Interview Tips</span>
+              <span class="group-title-tag">Selection Rounds</span>
+            </div>
+            <div id="prep-round-tactics-stack" class="prep-tactics-stack"></div>
+          </div>
+
+          <!-- Legacy fallback container (hidden when structured cards render) -->
+          <div id="prep-legacy-container" style="display:none;">
+            <ul class="data-list" id="prep-topics"></ul>
+            <ul class="data-list" id="prep-questions"></ul>
+            <ul class="data-list" id="prep-tips"></ul>
+          </div>
+        </div>
+
+        <!-- 6. Doubt Solver (Chat) -->
+        <div class="tab-pane" id="tab-chat">
+          <header class="chat-heading">
+            <svg class="brand-route report-route" viewBox="0 0 340 144" fill="none" aria-hidden="true">
+              <use href="#placement-route"/>
+            </svg>
+            <img class="chat-heading-logo" src="../public/assets/placement-copilot.svg" alt="">
+            <div class="chat-heading-copy">
+              <h3 class="chat-title">Ask Placement Copilot</h3>
+              <div id="chat-active-company-banner" class="chat-context-banner" style="display:none;">
+                <span class="chat-context-dot"></span>
+                <span class="chat-context-text" id="chat-context-text">Asking about: <strong>Company</strong></span>
+              </div>
+            </div>
+          </header>
+          <div class="query-chips" id="chat-query-chips">
+            <button class="chip" data-q="What DSA and core technical topics were asked by this company at Thapar?">Past Exam Topics</button>
+            <button class="chip" data-q="Is there any bond or service agreement?">Bond Check</button>
+            <button class="chip" data-q="What is the real monthly in-hand take-home salary?">In-Hand Salary</button>
+            <button class="chip" data-q="What mistakes should I avoid in interview rounds?">Interview Tips</button>
+            <button class="chip" data-q="What is the work-life balance for campus hires?">Work-Life Balance</button>
+          </div>
+          <div id="chat-messages" class="chat-viewport">
+            <div class="chat-bubble chat-assistant">
+              Hi! Ask me anything about this company—like real in-hand salary, past interview questions, service bonds, work culture, or hiring rounds.
+            </div>
+          </div>
+          <div class="chat-compose">
+            <textarea id="chat-input" rows="1" placeholder="Ask any question about this company..." aria-label="Question about this company"></textarea>
+            <button id="btn-chat-send" class="btn-send" title="Send (Enter)" aria-label="Send question">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 7. Red Flags (Shifted to Last Pane) -->
+        <div class="tab-pane" id="tab-redflags">
+          <div class="pane-caption">Company Warnings & Red Flags</div>
+          <div id="redflags-list" class="item-stack"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Interactive Onboarding Walkthrough Tour -->
+  <div id="tour-backdrop" class="tour-backdrop rs-hidden" aria-hidden="true"></div>
+  <div id="tour-card" class="tour-card rs-hidden" role="dialog" aria-modal="true" aria-labelledby="tour-step-title">
+    <div class="tour-card-header">
+      <div class="tour-badge" id="tour-badge">Quick Tour</div>
+      <button type="button" id="btn-tour-close" class="tour-btn-close" aria-label="Skip tour" title="Skip tour">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="tour-card-body">
+      <h4 class="tour-step-title" id="tour-step-title">Welcome to Placement Copilot</h4>
+      <p class="tour-step-desc" id="tour-step-desc">Step description...</p>
+    </div>
+    <div class="tour-card-footer">
+      <div class="tour-progress">
+        <span class="tour-counter" id="tour-counter">Step 1 of 5</span>
+        <div class="tour-dots" id="tour-dots"></div>
+      </div>
+      <div class="tour-actions">
+        <button type="button" id="btn-tour-skip" class="tour-btn-skip">Skip</button>
+        <button type="button" id="btn-tour-prev" class="tour-btn-nav tour-btn-prev">Back</button>
+        <button type="button" id="btn-tour-next" class="tour-btn-nav tour-btn-next">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/marked.min.js"></script>
+  <script src="vendor/mermaid.min.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
