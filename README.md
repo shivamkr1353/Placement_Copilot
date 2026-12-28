@@ -4,37 +4,38 @@
 
 Placement Copilot is a Chrome extension for students using the Thapar Institute of Engineering and Technology (TIET) placement portal. Its side panel reads a placement notice or accepts manual job details, then brings company research, campus history, and interview preparation into one brief.
 
-## Current status
+**Release status** — The local preview is available. AWS deployment is paused while access is restored. Live AI verification, the production ZIP, and Chrome Web Store submission are pending.
 
-| Status | Evidence |
+[Run locally](#local-setup) · [Reviewer walkthrough](#reviewer-walkthrough) · [Architecture](#architecture) · [Submission checklist](#submission-pack-checklist)
+
+![Placement Copilot results with compensation estimates and interview preparation tabs](assets/store-listing/placement-results-light.png)
+
+*Local preview with a fictional company and simulated results.* [More screenshots](assets/store-listing/README.md)
+
+## Why this exists
+
+A placement notice tells a student when to apply and whether they qualify. Deciding whether to apply and how to prepare can still mean searching through past interview accounts, alumni profiles, company reviews, and salary reports. In two discovery replies, students reported spending 45 minutes and about 60 minutes on separate manual research tasks. Both found campus-specific evidence difficult to verify. [Anonymized discovery notes](docs/discovery-notes.md)
+
+## From notice to placement brief
+
+1. Open a supported TIET notice, attach a placement PDF, or enter the company and role manually.
+2. Check the extracted role, eligibility, and compensation before running the analysis.
+3. Review the salary estimate, hiring history, interview preparation, alumni searches, and risk flags. Use **Ask AI** for follow-up questions and check the available evidence before making a decision.
+
+| Role | Responsibility |
 | --- | --- |
-| **Done locally** | Backend build and health endpoint, campus matching, and sample PDF upload and text extraction. Simulated reports and streaming chat passed browser checks. The unpacked Chromium release preview displayed first-run data disclosure and had client analytics disabled. |
-| **Pending AWS access** | AWS HTTPS deployment is paused while access is restored. The remaining HTML-parser advisories must be addressed before public exposure. Live AI provider verification, the production HTTPS extension ZIP, and Chrome Web Store submission are pending. |
-| **Pending submission evidence** | Proxy or mentor confirmation after a product walkthrough, measured v1/v2 eval results, and the two-minute demo recording. |
+| AI | Extracts notice details, synthesizes a company brief, and streams answers using the available context. |
+| Application | Handles browser consent in the release preview, request limits, campus lookups, and document parsing. |
+| Student | Corrects the extracted details, checks supporting evidence, and decides how to use the brief. |
 
-## Submission Pack Checklist
+## What we’ve verified
 
-| Artifact | Status or link |
+| Check | Evidence |
 | --- | --- |
-| 1. Public GitHub repo and local setup | [Public repo](https://github.com/shivamkr1353/Placement_Copilot) · [Local setup](#local-setup). Target under 10 minutes after prerequisites are installed. Setup time has not been measured. |
-| 2. Live cloud URL or screen recording | **Pending AWS access** for the live URL. **Local demo available** through the unpacked preview and [simulated screenshots](assets/store-listing/README.md). Screen recording pending. |
-| 3. Two-minute demo video | **TBD** — add the shareable video URL after recording. |
-| 4. One-page case study | [Case study](docs/case-study.md) |
-| 5. Discovery notes | [Two anonymized student responses](docs/discovery-notes.md), including the reported practical-task baselines. |
-| 6. Eval report | [Labeled case catalogue, rubric, and v1/v2 slots](docs/eval-report.md). Measured results pending. |
-| 7. Architecture diagram | [Architecture](docs/architecture.md) |
-| 8. Runbook and known limitations | [Runbook](docs/runbook.md) · [AWS and Store release guide](docs/release.md) |
-| 9. Proxy customer or mentor confirmation | **TBD** — add an anonymized confirmation note or approved link. [Confirmation record](docs/discovery-notes.md#single-success-metric) |
-
-The three-week submission plan uses week 1 for discovery and metric agreement, week 2 for the side panel and backend workflow, and week 3 for comparative evals, the demo, and handoff. See the status table for the evidence completed so far.
-
-## Features
-
-- Auto-fill company, role, compensation, and eligibility from placement notices, with PDF extraction for attached job descriptions.
-- Review a 17-point risk audit, estimated take-home pay, and company culture signals.
-- Look up previous campus drives, hiring outcomes, and past interview questions.
-- Open pre-filtered LinkedIn searches for TIET alumni and compare campus questions with web-researched interview prep.
-- Ask follow-up questions in a streaming AI chat. The side panel supports light and dark themes and can blur compensation figures for demos.
+| Backend | The TypeScript build, health endpoint, and campus matching passed. [GitHub Actions build](https://github.com/shivamkr1353/Placement_Copilot/actions/runs/52285039905) · [Local checks](docs/runbook.md#local-verification-steps) |
+| PDF extraction | A valid sample initially failed to parse. Passing the uploaded bytes as a `Uint8Array` fixed that sample, and the upload endpoint was checked again locally. [PDF endpoint](backend/src/main.ts) |
+| Extension preview | The unpacked Chromium preview loaded, displayed its first-run disclosure, and kept client analytics disabled. Reports and streaming chat were checked with simulated responses. [Preview evidence](assets/store-listing/README.md) |
+| AI quality and impact | The eval catalogue defines 56 synthetic cases. Comparable v1/v2 runs and a timed student follow-up are pending. [Eval report](docs/eval-report.md) |
 
 ## Tech stack
 
@@ -95,6 +96,28 @@ Quick-start target is under 10 minutes with Node.js 22, npm, Python 3, and Chrom
 For the compiled backend, use `npm run build --prefix backend` then `npm start --prefix backend`. The existing `npm test --prefix backend` suite requires a working server-side Gemini key for its live paths. Use the [runbook](docs/runbook.md#local-verification-steps) for smoke checks, or the [listing assets](assets/store-listing/README.md) to see the simulated report and chat without configuring a model.
 
 See the campus data guide for the expected dataset formats. [Campus data guide](data/README.md)
+
+## Reviewer walkthrough
+
+1. Use the [local setup](#local-setup) to start the backend and load the unpacked extension. Check `/api/health` and `/api/campus/match?name=Optum` to verify the service and campus lookup. These checks run without an AI key.
+2. Open the [analysis](assets/store-listing/placement-results-light.png) and [chat](assets/store-listing/placement-chat-dark.png) screenshots to see the simulated reviewer flow.
+3. If you have a private Gemini key, enter a fictional company and role, run an analysis, and ask a follow-up in chat. [Provider setup](#local-setup)
+
+Known limits include scanned PDFs without selectable text, gaps in campus evidence, and unresolved HTML-parser advisories before public deployment. The demo privacy toggle blurs displayed compensation. Use synthetic or manually redacted data in recordings. [Runbook and known limitations](docs/runbook.md)
+
+## Submission Pack Checklist
+
+| Artifact | Status or link |
+| --- | --- |
+| 1. Public GitHub repo and local setup | [Public repo](https://github.com/shivamkr1353/Placement_Copilot) · [Local setup](#local-setup). Target under 10 minutes after prerequisites are installed. Setup time has not been measured. |
+| 2. Live cloud URL or screen recording | **Pending AWS access** for the live URL. The unpacked preview and [simulated screenshots](assets/store-listing/README.md) are available. Screen recording pending. |
+| 3. Two-minute demo video | **TBD** — add the shareable video URL after recording. |
+| 4. One-page case study | [Case study](docs/case-study.md) |
+| 5. Discovery notes | [Two anonymized student responses](docs/discovery-notes.md), including the reported practical-task baselines. |
+| 6. Eval report | [Labeled case catalogue, rubric, and v1/v2 slots](docs/eval-report.md). Measured results pending. |
+| 7. Architecture diagram | [Architecture](docs/architecture.md) |
+| 8. Runbook and known limitations | [Runbook](docs/runbook.md) · [AWS and Store release guide](docs/release.md) |
+| 9. Proxy customer or mentor confirmation | **TBD** — add an anonymized confirmation note or approved link. [Confirmation record](docs/discovery-notes.md#single-success-metric) |
 
 ## Environment variables
 
