@@ -46,6 +46,30 @@ The three-week submission plan uses week 1 for discovery and metric agreement, w
 | Campus data | JSON and CSV datasets plus the placement workbook in `data/` |
 | Optional services | Redis or Upstash REST for caching, Upstash Vector for retrieval, Langfuse and PostHog for observability |
 
+## Architecture
+
+```mermaid
+flowchart LR
+    A["Student in Chromium"] --> B["TIET portal<br/>University sign-in"]
+    A --> C["Use synthetic or manually redacted<br/>inputs for evals and recordings"]
+    B --> D["Chrome side panel<br/>Supported portal extractor and PDF input"]
+    C --> D
+    E["Release preview consent"] --> D
+    D --> F["Review or edit company<br/>and role before analysis"]
+    F --> G["Express API<br/>Extraction, analysis and streaming chat"]
+    H["Optional Gemini key<br/>Local settings or backend environment"] --> G
+    I["Administrative credential<br/>Cache-clear route check"] --> G
+    G --> J["Campus records and question bank<br/>Optional retrieval and cache"]
+    G --> K["Company research<br/>Web search and reviews"]
+    G --> L["Selected AI provider<br/>Gemini or configured Ollama"]
+    G -.-> M["Operational logs<br/>Optional server telemetry"]
+    G --> N["Evidence, estimates and streamed replies"]
+    N --> O["Human review<br/>Check sources and decide next steps"]
+    N --> P["Demo Privacy<br/>Blur displayed compensation"]
+```
+
+[Architecture details and trust boundaries](docs/architecture.md#data-and-trust-boundaries)
+
 ## Local setup
 
 Quick-start target is under 10 minutes with Node.js 22, npm, Python 3, and Chrome or compatible Chromium 116 or later already installed. Network and model downloads can affect setup time. The backend smoke check and extension loading need no AI credentials.
