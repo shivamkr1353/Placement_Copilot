@@ -9,7 +9,7 @@
 | Reports, tab navigation, and streaming Markdown chat | Passed in browser checks with simulated backend responses |
 | Release preview disclosure and analytics behavior | Verified first-run consent and disabled client analytics in the packaged preview |
 | Unpacked Chromium extension | Preview loaded locally with its service worker and side panel |
-| Live AI provider and v1/v2 evals | Pending. Local fixtures do not verify production model behavior |
+| v1/v2 evaluation | Local API checks and model-backed Qwen notice extraction run on both revisions. Live Gemini report and chat evaluation is pending. [Results](eval-report.md) |
 | AWS HTTPS backend | Paused while AWS access is restored |
 | Production HTTPS ZIP and Chrome Web Store submission | Pending a verified deployment, then packaging and Store review |
 
@@ -20,7 +20,7 @@
 3. Upload a synthetic, selectable-text PDF to `POST /api/extract-pdf` as multipart field `file`. Check `num_pages` and `extracted_text`. Use a PDF you generated for the check.
 4. Build and unpack the localhost release preview following the [README quick start](../README.md#local-setup). Load it from `chrome://extensions/`. Check the disclosure before continuing, then verify the side panel connects to the local backend.
 5. Review the [listing screenshots](../assets/store-listing/README.md) for the simulated report and chat flow. Reproducing analysis and chat against the real API requires a configured provider. If you have a private Gemini key, use Settings or `backend/.env` and run a fictional manual-entry case. Run `npm test --prefix backend` with a working server-side Gemini key for the existing end-to-end suite.
-6. Use the [eval protocol](eval-report.md) for measured results. Record the code revision, provider, fixture revision and timestamp, and retain only de-identified outputs.
+6. Run `node evals/local.mjs --revision <commit>` from the repository root after compiling the backend. Use a configured provider for the [notice evaluator](../evals/README.md) or the [full-workflow eval protocol](eval-report.md). Record the code revision, provider, fixture revision and timestamp, and retain only de-identified outputs.
 
 ## AWS deployment | Paused
 

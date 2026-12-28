@@ -35,7 +35,8 @@ A placement notice tells a student when to apply and whether they qualify. Decid
 | Backend | The TypeScript build, health endpoint, and campus matching passed. [GitHub Actions build](https://github.com/shivamkr1353/Placement_Copilot/actions/runs/52285039905) · [Local checks](docs/runbook.md#local-verification-steps) |
 | PDF extraction | A valid sample initially failed to parse. Passing the uploaded bytes as a `Uint8Array` fixed that sample, and the upload endpoint was checked again locally. [PDF endpoint](backend/src/main.ts) |
 | Extension preview | The unpacked Chromium preview loaded, displayed its first-run disclosure, and kept client analytics disabled. Reports and streaming chat were checked with simulated responses. [Preview evidence](assets/store-listing/README.md) |
-| AI quality and impact | The eval catalogue defines 56 synthetic cases. Comparable v1/v2 runs and a timed student follow-up are pending. [Eval report](docs/eval-report.md) |
+| Student walkthroughs | Two students completed work using Placement Copilot in 4 minutes and 3 minutes. A matched comparison with their earlier manual tasks is pending. [Walkthrough evidence](docs/discovery-notes.md#product-walkthrough-timings) |
+| Evaluation | On the same 56 labeled notices, the revised local Qwen prompt raised whole-notice passes from 26/56 to 38/56 and correctly withheld 19/23 unknown fields, up from 3/23. Separate local API checks reached 50/50. [Dataset, scorer, and saved results](evals/README.md) |
 
 ## Tech stack
 
@@ -114,10 +115,10 @@ Known limits include scanned PDFs without selectable text, gaps in campus eviden
 | 3. Two-minute demo video | **TBD** — add the shareable video URL after recording. |
 | 4. One-page case study | [Case study](docs/case-study.md) |
 | 5. Discovery notes | [Two anonymized student responses](docs/discovery-notes.md), including the reported practical-task baselines. |
-| 6. Eval report | [Labeled case catalogue, rubric, and v1/v2 slots](docs/eval-report.md). Measured results pending. |
+| 6. Eval report | [56 labeled notices, scoring script, and two saved version reports](evals/README.md). [Failure details](docs/eval-report.md). Live Gemini report and chat evaluation is pending. |
 | 7. Architecture diagram | [Architecture](docs/architecture.md) |
 | 8. Runbook and known limitations | [Runbook](docs/runbook.md) · [AWS and Store release guide](docs/release.md) |
-| 9. Proxy customer or mentor confirmation | **TBD** — add an anonymized confirmation note or approved link. [Confirmation record](docs/discovery-notes.md#single-success-metric) |
+| 9. Proxy customer or mentor confirmation | Two students completed walkthroughs. Written confirmation is pending. [Confirmation record](docs/discovery-notes.md#single-success-metric) |
 
 ## Environment variables
 

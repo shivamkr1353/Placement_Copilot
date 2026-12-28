@@ -1,0 +1,449 @@
+{
+  "suite": "live notice extraction",
+  "dataset": "notice-cases.jsonl",
+  "dataset_version": "2.0.0",
+  "dataset_sha256": "7fbb49808e2f916b33fed9c9e3b2f49e9c32dab76c6d928a87ec4cb6d6274be5",
+  "revision": "ollama-unknown-prompt-955100f3f77f",
+  "provider": "ollama",
+  "provider_status": "qwen-gguf-local",
+  "timestamp": "2026-12-28T17:25:45.419Z",
+  "assigned": 56,
+  "passed": 38,
+  "request_errors": 0,
+  "fields_checked": 202,
+  "fields_passed": 180,
+  "results": [
+    {
+      "id": "E001",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "deadline"
+      ],
+      "latency_ms": 4606
+    },
+    {
+      "id": "E002",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "company_name",
+        "deadline"
+      ],
+      "latency_ms": 3497
+    },
+    {
+      "id": "E003",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 2927
+    },
+    {
+      "id": "E004",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "skills_required"
+      ],
+      "latency_ms": 3509
+    },
+    {
+      "id": "E005",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 3556
+    },
+    {
+      "id": "E006",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "deadline",
+        "location"
+      ],
+      "latency_ms": 3353
+    },
+    {
+      "id": "E007",
+      "passed": false,
+      "fields": 3,
+      "missed": [
+        "location"
+      ],
+      "latency_ms": 3047
+    },
+    {
+      "id": "E008",
+      "passed": false,
+      "fields": 3,
+      "missed": [
+        "deadline"
+      ],
+      "latency_ms": 3149
+    },
+    {
+      "id": "E009",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 3227
+    },
+    {
+      "id": "E010",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "eligibility_summary"
+      ],
+      "latency_ms": 3016
+    },
+    {
+      "id": "E011",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "deadline"
+      ],
+      "latency_ms": 3262
+    },
+    {
+      "id": "E012",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "skills_required"
+      ],
+      "latency_ms": 2877
+    },
+    {
+      "id": "E013",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "company_name",
+        "eligibility_summary"
+      ],
+      "latency_ms": 4233
+    },
+    {
+      "id": "E014",
+      "passed": false,
+      "fields": 5,
+      "missed": [
+        "location"
+      ],
+      "latency_ms": 3120
+    },
+    {
+      "id": "E015",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 3037
+    },
+    {
+      "id": "N001",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 3287
+    },
+    {
+      "id": "N002",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 2905
+    },
+    {
+      "id": "N003",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 2780
+    },
+    {
+      "id": "N004",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 3171
+    },
+    {
+      "id": "N005",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 2963
+    },
+    {
+      "id": "N006",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 2898
+    },
+    {
+      "id": "N007",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 3236
+    },
+    {
+      "id": "N008",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 3030
+    },
+    {
+      "id": "N009",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 2790
+    },
+    {
+      "id": "N010",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 2904
+    },
+    {
+      "id": "N011",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 2914
+    },
+    {
+      "id": "N012",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 3025
+    },
+    {
+      "id": "N013",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 3057
+    },
+    {
+      "id": "N014",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 3056
+    },
+    {
+      "id": "N015",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 3176
+    },
+    {
+      "id": "N016",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 2999
+    },
+    {
+      "id": "N017",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "company_name"
+      ],
+      "latency_ms": 3193
+    },
+    {
+      "id": "N018",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 2745
+    },
+    {
+      "id": "N019",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 2803
+    },
+    {
+      "id": "N020",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "ctc_text"
+      ],
+      "latency_ms": 3176
+    },
+    {
+      "id": "N021",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 2903
+    },
+    {
+      "id": "N022",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 2675
+    },
+    {
+      "id": "N023",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 2958
+    },
+    {
+      "id": "N024",
+      "passed": true,
+      "fields": 5,
+      "missed": [],
+      "latency_ms": 2728
+    },
+    {
+      "id": "N025",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 3336
+    },
+    {
+      "id": "N026",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 3607
+    },
+    {
+      "id": "N027",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 3227
+    },
+    {
+      "id": "N028",
+      "passed": false,
+      "fields": 3,
+      "missed": [
+        "company_name",
+        "ctc_text"
+      ],
+      "latency_ms": 3213
+    },
+    {
+      "id": "N029",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "eligibility_summary"
+      ],
+      "latency_ms": 3171
+    },
+    {
+      "id": "N030",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "eligibility_summary"
+      ],
+      "latency_ms": 3179
+    },
+    {
+      "id": "N031",
+      "passed": false,
+      "fields": 4,
+      "missed": [
+        "company_name"
+      ],
+      "latency_ms": 3662
+    },
+    {
+      "id": "N032",
+      "passed": true,
+      "fields": 4,
+      "missed": [],
+      "latency_ms": 3317
+    },
+    {
+      "id": "N033",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 3198
+    },
+    {
+      "id": "N034",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 2639
+    },
+    {
+      "id": "N035",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 4142
+    },
+    {
+      "id": "N036",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 2669
+    },
+    {
+      "id": "N037",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 2890
+    },
+    {
+      "id": "N038",
+      "passed": false,
+      "fields": 3,
+      "missed": [
+        "eligibility_summary"
+      ],
+      "latency_ms": 3050
+    },
+    {
+      "id": "N039",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 3266
+    },
+    {
+      "id": "N040",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 3197
+    },
+    {
+      "id": "N041",
+      "passed": true,
+      "fields": 3,
+      "missed": [],
+      "latency_ms": 3293
+    }
+  ]
+}
