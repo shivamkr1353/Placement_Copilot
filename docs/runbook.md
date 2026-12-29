@@ -11,7 +11,7 @@
 | Unpacked Chromium extension | Preview loaded locally with its service worker and side panel |
 | v1/v2 evaluation | Local API checks and model-backed Qwen notice extraction run on both revisions. Live Gemini report and chat evaluation is pending. [Results](eval-report.md) |
 | Private AWS demo | PDF upload, live analysis, and streaming chat passed with a fictional notice. Access requires an SSH tunnel. |
-| GitHub Chrome package | The full extension connects to the public HTTPS API on the same Mumbai instance. PDF auto-fill, live analysis, and streaming chat passed without a visitor Gemini key. [Chrome package](https://github.com/shivamkr1353/Placement_Copilot/releases/tag/v1.4.3) |
+| GitHub Chrome package | The full extension connects to the public HTTPS API on the same Mumbai instance. PDF auto-fill, live analysis, and streaming chat passed without a visitor Gemini key. [Chrome package](https://github.com/shivamkr1353/Placement_Copilot/releases/latest) |
 | Chrome Web Store | Submission paused. |
 
 ## Local verification steps

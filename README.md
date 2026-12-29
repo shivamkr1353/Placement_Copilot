@@ -4,7 +4,7 @@
 
 Placement Copilot is a Chrome extension for students using the Thapar Institute of Engineering and Technology (TIET) placement portal. Its side panel reads a placement notice or accepts manual job details, then brings company research, campus history, and interview preparation into one brief.
 
-**[Download Placement Copilot for Chrome](https://github.com/shivamkr1353/Placement_Copilot/releases/download/v1.4.3/placement-copilot-1.4.3.zip)**. This package connects to the hosted AWS backend and includes Gemini access.
+**[Download Placement Copilot for Chrome](https://github.com/shivamkr1353/Placement_Copilot/releases/download/v1.4.4/placement-copilot-1.4.4.zip)**. This package connects to the hosted AWS backend and includes Gemini access.
 
 1. Extract the ZIP. In Chrome, open `chrome://extensions/` and turn on **Developer mode**.
 2. Click **Load unpacked** and select the folder containing `manifest.json`.
@@ -117,7 +117,7 @@ Known limits include scanned PDFs without selectable text and gaps in campus evi
 | Artifact | Status or link |
 | --- | --- |
 | 1. Public GitHub repo and local setup | [Public repo](https://github.com/shivamkr1353/Placement_Copilot) · [Local setup](#local-setup). Target under 10 minutes after prerequisites are installed. Setup time has not been measured. |
-| 2. Live cloud URL or screen recording | [Installable Chrome demo connected to AWS](https://github.com/shivamkr1353/Placement_Copilot/releases/tag/v1.4.3) · [Step-by-step screenshot walkthrough](docs/extension-walkthrough.md) |
+| 2. Live cloud URL or screen recording | [Installable Chrome demo connected to AWS](https://github.com/shivamkr1353/Placement_Copilot/releases/latest) · [Step-by-step screenshot walkthrough](docs/extension-walkthrough.md) |
 | 3. Two-minute demo video | [Full demo recording on Google Drive](https://drive.google.com/file/d/1mKNde2FKi8KLraFxSrwGW0QtGl41donM/view?usp=drive_link) (7:00). Two-minute cut pending. |
 | 4. One-page case study | [Case study](docs/case-study.md) |
 | 5. Discovery notes | [Two anonymized student responses](docs/discovery-notes.md), including the reported practical-task baselines. |
