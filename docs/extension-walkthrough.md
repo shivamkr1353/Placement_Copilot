@@ -46,6 +46,8 @@ Open **Culture** to read the review summary, work-life balance notes, and linked
 
 Open **Prep Guide** to browse interview questions. Use **Actual Database** to find campus records and **Web Researched** for material gathered from online sources. Open the question cards to review the prompts and preparation notes.
 
+In version 1.4.2 and later, select **Open TIETPrep question bank** and search for the company to find interview questions shared by Thapar seniors. [TIETPrep](https://tietprep.thapar.edu/)
+
 ![Prep Guide with employer-specific interview question cards and source filters](../assets/walkthrough/video-08-prep-guide.jpg)
 
 ## 8. Find alumni · 4:23

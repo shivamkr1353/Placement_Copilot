@@ -2751,6 +2751,20 @@ body {
 }
 
 /* Question Bank Category Switcher Nav */
+.prep-resource-link {
+  display: inline-block;
+  margin: 8px 0 3px;
+  color: var(--accent-blue);
+  font-size: 12px;
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+
+.prep-resource-link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
 .prep-qbank-nav {
   margin-bottom: 12px;
 }
