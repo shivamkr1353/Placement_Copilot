@@ -28,6 +28,8 @@ A placement notice tells a student when to apply and whether they qualify. Decid
 2. Check the extracted role, eligibility, and compensation before running the analysis.
 3. Review the salary estimate, hiring history, interview preparation, alumni searches, and risk flags. Use **Ask AI** for follow-up questions and check the available evidence before making a decision.
 
+In a Sheets-enabled build, use **Save to Google Sheets** to review five placement fields and explicitly save them to a personal tracker. [Google Sheets setup and usage](docs/google-sheets.md)
+
 | Role | Responsibility |
 | --- | --- |
 | AI | Extracts notice details, synthesizes a company brief, and streams answers using the available context. |

@@ -15,6 +15,7 @@ Placement Copilot does not ask for a university password or use your browsing ac
 
 - **Placement Copilot backend.** The backend extracts notice details, creates company reports, and answers questions. Results and related data can be stored temporarily in its configured cache.
 - **AI providers.** The backend sends task-relevant context to the selected provider, Google Gemini or the configured Ollama service. For Gemini requests, Google handles the data it receives under the applicable Gemini terms.
+- **Google Sheets.** When you authorize Google Sheets and confirm a save, the extension sends the company, stated CTC, posting date, deadline, and location you reviewed directly to Google for your personal tracker. The extension remembers the tracker ID locally in Chrome. The Sheets request does not include the PDF, private notes, or Gemini key.
 - **Research and retrieval services.** Company and role details may be used with the backend's web research providers, including Tavily or DuckDuckGo. If configured, Upstash can be used for caching, rate limiting, or retrieving relevant context.
 
 The Chrome Web Store package does not send client analytics to PostHog. The development build loaded directly from the repository can send diagnostics and usage events to PostHog. The hosted service's operational logging and optional integrations depend on its deployment configuration.
