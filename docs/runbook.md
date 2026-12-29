@@ -10,8 +10,8 @@
 | Release preview disclosure and analytics behavior | Verified first-run consent and disabled client analytics in the packaged preview |
 | Unpacked Chromium extension | Preview loaded locally with its service worker and side panel |
 | v1/v2 evaluation | Local API checks and model-backed Qwen notice extraction run on both revisions. Live Gemini report and chat evaluation is pending. [Results](eval-report.md) |
-| AWS HTTPS backend | Paused while AWS access is restored |
-| Production HTTPS ZIP and Chrome Web Store submission | Pending a verified deployment, then packaging and Store review |
+| AWS HTTPS browser demo | Live PDF upload, analysis, and streaming chat passed with the fictional notice and a visitor-provided Gemini key. [Open the demo](https://15.252.13.8/) |
+| Chrome Web Store | Submission paused. The browser demo opens directly from the public link. |
 
 ## Local verification steps
 
@@ -22,9 +22,15 @@
 5. Review the [listing screenshots](../assets/store-listing/README.md) for the simulated report and chat flow. Reproducing analysis and chat against the real API requires a configured provider. If you have a private Gemini key, use Settings or `backend/.env` and run a fictional manual-entry case. Run `npm test --prefix backend` with a working server-side Gemini key for the existing end-to-end suite.
 6. Run `node evals/local.mjs --revision <commit>` from the repository root after compiling the backend. Use a configured provider for the [notice evaluator](../evals/README.md) or the [full-workflow eval protocol](eval-report.md). Record the code revision, provider, fixture revision and timestamp, and retain only de-identified outputs.
 
-## AWS deployment | Paused
+## AWS browser demo
 
-1. Restore authorized AWS access and identify the dedicated EC2 instance. Confirm the intended account, region, host, and access method.
+The [public demo](https://15.252.13.8/) runs on one Mumbai EC2 instance. Open it, enter your own Gemini key, and use the sample notice to try PDF extraction, analysis, and chat. The public service has no default Gemini key and shared report caching is disabled. The browser demo has no account sign-in.
+
+Nginx serves the `demo/` frontend and forwards its API requests to the loopback backend. The instance uses an Elastic IP and a Let's Encrypt certificate. The `placement-copilot-cert-renew.timer` service checks for renewal twice a day while the instance is running.
+
+## AWS release steps
+
+1. Connect to the dedicated EC2 instance. Confirm the intended account, region, host, and access method.
 2. Re-run the production dependency audit and review or remediate the applicable HTML-parser advisories before public exposure. Confirm a private admin key and approved server configuration.
 3. Follow the [AWS release guide](release.md#aws-backend) for the service, Nginx, certificate, and existing GitHub Actions configuration. Keep secrets in the deployment environment or repository secrets. Verify HTTPS, health, a fictional analysis, a full chat stream, and PDF extraction through the public endpoint.
 4. Record the verified public URL and the provider checks in the submission pack. Use the previous known-good revision if a deployment health check fails.
@@ -39,7 +45,7 @@
 
 | Issue | What to check |
 | --- | --- |
-| Remaining HTML-parser dependency advisories | The last production audit still reported the Cheerio dependency chain, including `domutils`, `css-what`, and `parse5`, after compatible updates. Run `npm audit --omit=dev --prefix backend` before deployment. Verify extraction and research behavior before any major parser change. |
+| Dependency audit | The release check reported zero production audit findings after the HTML and PDF parser updates. Run `npm audit --omit=dev --prefix backend` again before future deployments. |
 | Provider is offline or unconfigured | Health can be healthy with no provider available. Check `/api/llm/status`. Use a working Gemini key or a reachable Ollama instance with the configured model, then retry using fictional input. Never capture keys in the submission. |
 | Unsupported portal or no signed-in session | Use manual entry and a synthetic PDF for review. Automatic notice extraction depends on the supported Thapar portal and the student's existing access. |
 | PDF contains scanned images | Try a selectable-text fixture. OCR is outside the current PDF path. |

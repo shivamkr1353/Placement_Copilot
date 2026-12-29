@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Try Placement Copilot with a fictional campus notice.">
+  <title>Placement Copilot | Live Demo</title>
+  <link rel="icon" href="/placement-copilot.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/demo.css">
+  <script src="/demo.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <img src="/placement-copilot.svg" width="36" height="36" alt="">
+      <span>Placement Copilot</span>
+    </a>
+    <a href="https://github.com/shivamkr1353/Placement_Copilot">GitHub</a>
+  </header>
+  <main>
+    <h1>From placement notice to interview prep</h1>
+    <div class="workspace">
+      <form id="analysis-form" class="card">
+        <h2>Placement notice</h2>
+        <label for="gemini-key">Your Gemini API key</label>
+        <input id="gemini-key" type="password" autocomplete="off" spellcheck="false" required>
+        <p class="hint">The tab doesn’t save your key. It sends the key over HTTPS so the backend can call Gemini. <a href="https://aistudio.google.com/apikey">Get a key</a>.</p>
+        <div class="file-row">
+          <a href="/fictional-notice.pdf" download>Download sample PDF</a>
+          <label class="button secondary" for="pdf-file">Upload PDF</label>
+          <input id="pdf-file" type="file" accept=".pdf,application/pdf">
+        </div>
+        <label for="company">Company</label>
+        <input id="company" value="Blue Kite Robotics" required maxlength="120">
+        <label for="role">Role</label>
+        <input id="role" value="Firmware Intern" required maxlength="120">
+        <label for="notice">Notice text</label>
+        <textarea id="notice" rows="5" maxlength="12000">Fictional campus notice. Blue Kite Robotics is hiring a Firmware Intern in Pune. Required skills are Python and C. Compensation is not disclosed.</textarea>
+        <p class="hint">Use synthetic or redacted information for this demo.</p>
+        <button id="analyze" type="submit">Analyze Company</button>
+        <p id="analysis-status" class="status" role="status"></p>
+      </form>
+      <div class="output">
+        <section class="card" aria-labelledby="report-heading">
+          <h2 id="report-heading">Company analysis</h2>
+          <p id="report">Run an analysis to see the placement brief.</p>
+          <ul id="topics" hidden></ul>
+        </section>
+        <section class="card" aria-labelledby="chat-heading">
+          <h2 id="chat-heading">Ask AI</h2>
+          <div id="messages" aria-label="Chat messages"></div>
+          <form id="chat-form">
+            <label for="question">Follow-up question</label>
+            <textarea id="question" rows="2" maxlength="2000" required>What should I prepare for this role, and does the notice disclose a stipend?</textarea>
+            <button id="send" type="submit" disabled>Send</button>
+            <p id="chat-status" class="status" role="status"></p>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer><a href="https://github.com/shivamkr1353/Placement_Copilot/blob/main/PRIVACY_POLICY.md">Privacy policy</a></footer>
+</body>
+</html>
