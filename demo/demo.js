@@ -1,5 +1,4 @@
 const byId = (id) => document.getElementById(id);
-const geminiKey = byId("gemini-key");
 const company = byId("company");
 const role = byId("role");
 const notice = byId("notice");
@@ -11,10 +10,8 @@ let report;
 let busy = false;
 let conversation = [];
 
-async function request(path, payload, { requiresKey = true } = {}) {
-  const key = geminiKey.value.trim();
-  if (requiresKey && !key) throw new Error("Enter your Gemini API key to continue.");
-  const headers = key ? { "X-Gemini-API-Key": key } : {};
+async function request(path, payload) {
+  const headers = {};
   if (!(payload instanceof FormData)) headers["Content-Type"] = "application/json";
   const response = await fetch(path, {
     method: "POST",
@@ -31,7 +28,7 @@ async function request(path, payload, { requiresKey = true } = {}) {
       }
       throw new Error("Could not read this PDF. Try opening it and saving an unlocked copy, or paste the notice into the form.");
     }
-    throw new Error("The request failed. Check your Gemini key and try again.");
+    throw new Error("The request failed. Please try again.");
   }
   return response;
 }
@@ -56,8 +53,8 @@ byId("pdf-file").addEventListener("change", async (event) => {
   try {
     const payload = new FormData();
     payload.append("file", file);
-    payload.append("auto_parse", String(Boolean(geminiKey.value.trim())));
-    const response = await request("/api/extract-pdf", payload, { requiresKey: false });
+    payload.append("auto_parse", "true");
+    const response = await request("/api/extract-pdf", payload);
     const data = await response.json();
     notice.value = data.extracted_text;
     company.value = data.parsed_fields?.company_name ?? "";
@@ -92,7 +89,7 @@ byId("analysis-form").addEventListener("submit", async (event) => {
       provider: "gemini"
     });
     const result = await response.json();
-    if (result.active_provider !== "gemini") throw new Error("Gemini did not complete the report. Check your key or try again.");
+    if (result.active_provider !== "gemini") throw new Error("Gemini did not complete the report. Please try again.");
     report = result;
     conversation = [];
     byId("messages").replaceChildren();

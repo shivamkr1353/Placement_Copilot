@@ -4,7 +4,7 @@
 
 Placement Copilot is a Chrome extension for students using the Thapar Institute of Engineering and Technology (TIET) placement portal. Its side panel reads a placement notice or accepts manual job details, then brings company research, campus history, and interview preparation into one brief.
 
-**[Try the live browser demo](https://15.252.13.8/)**. Use the fictional sample PDF or enter a company and role, then run an analysis and ask a follow-up. Bring your own Gemini API key.
+**[Try the live browser demo](https://15.252.13.8/)**. Use the fictional sample PDF or enter a company and role, then run an analysis and ask a follow-up. The hosted demo includes Gemini access.
 
 The browser demo runs on AWS EC2. The Chrome extension is available as a local preview.
 
@@ -35,7 +35,7 @@ A placement notice tells a student when to apply and whether they qualify. Decid
 | Check | Evidence |
 | --- | --- |
 | Backend | The TypeScript build, health endpoint, and campus matching passed. [GitHub Actions build](https://github.com/shivamkr1353/Placement_Copilot/actions/runs/52285039905) · [Local checks](docs/runbook.md#local-verification-steps) |
-| PDF extraction | The fictional notice uploaded through the public HTTPS endpoint and Gemini filled the employer and role using the visitor’s key. [PDF endpoint](backend/src/main.ts) |
+| PDF extraction | The fictional notice uploaded through the public HTTPS endpoint and Gemini filled the employer and role. [PDF endpoint](backend/src/main.ts) |
 | Browser demo | Live analysis and streaming chat were verified against the AWS backend with the fictional sample. [Open the demo](https://15.252.13.8/) |
 | Extension preview | The unpacked Chromium preview loaded, displayed its first-run disclosure, and kept client analytics disabled. Reports and streaming chat were checked with simulated responses. [Preview evidence](assets/store-listing/README.md) |
 | Student walkthroughs | Two students completed work using Placement Copilot in 4 minutes and 3 minutes. A matched comparison with their earlier manual tasks is pending. [Walkthrough evidence](docs/discovery-notes.md#product-walkthrough-timings) |
@@ -114,7 +114,7 @@ Known limits include scanned PDFs without selectable text and gaps in campus evi
 | Artifact | Status or link |
 | --- | --- |
 | 1. Public GitHub repo and local setup | [Public repo](https://github.com/shivamkr1353/Placement_Copilot) · [Local setup](#local-setup). Target under 10 minutes after prerequisites are installed. Setup time has not been measured. |
-| 2. Live cloud URL or screen recording | [Live AWS browser demo](https://15.252.13.8/). Bring a Gemini key to try analysis and chat. Screen recording pending. |
+| 2. Live cloud URL or screen recording | [Live AWS browser demo](https://15.252.13.8/). Gemini access is included. Screen recording pending. |
 | 3. Two-minute demo video | **TBD** — add the shareable video URL after recording. |
 | 4. One-page case study | [Case study](docs/case-study.md) |
 | 5. Discovery notes | [Two anonymized student responses](docs/discovery-notes.md), including the reported practical-task baselines. |

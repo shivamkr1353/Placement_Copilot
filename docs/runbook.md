@@ -10,7 +10,7 @@
 | Release preview disclosure and analytics behavior | Verified first-run consent and disabled client analytics in the packaged preview |
 | Unpacked Chromium extension | Preview loaded locally with its service worker and side panel |
 | v1/v2 evaluation | Local API checks and model-backed Qwen notice extraction run on both revisions. Live Gemini report and chat evaluation is pending. [Results](eval-report.md) |
-| AWS HTTPS browser demo | Live PDF upload, analysis, and streaming chat passed with the fictional notice and a visitor-provided Gemini key. [Open the demo](https://15.252.13.8/) |
+| AWS HTTPS browser demo | Live PDF upload, analysis, and streaming chat passed with the fictional notice. [Open the demo](https://15.252.13.8/) |
 | Chrome Web Store | Submission paused. The browser demo opens directly from the public link. |
 
 ## Local verification steps
@@ -24,7 +24,7 @@
 
 ## AWS browser demo
 
-The [public demo](https://15.252.13.8/) runs on one Mumbai EC2 instance. Open it, enter your own Gemini key, and use the sample notice to try PDF extraction, analysis, and chat. The public service has no default Gemini key and shared report caching is disabled. The browser demo has no account sign-in.
+The [public demo](https://15.252.13.8/) runs on one Mumbai EC2 instance. Use the sample notice to try PDF extraction, analysis, and chat. The backend stores the Gemini key in its service environment. Visitors use the host’s Gemini quota. Shared report caching is disabled, and the browser demo has no account sign-in.
 
 Nginx serves the `demo/` frontend and forwards its API requests to the loopback backend. The instance uses an Elastic IP and a Let's Encrypt certificate. The `placement-copilot-cert-renew.timer` service checks for renewal twice a day while the instance is running.
 
