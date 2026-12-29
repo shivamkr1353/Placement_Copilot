@@ -66,6 +66,7 @@ window.addEventListener("unhandledrejection", (event) => {
 
 let currentDossier = null;
 let currentChatContext = null;
+let currentSheetRow = null;
 let analysisRequest = null;
 let chatRequest = null;
 let chatHistory = [];
@@ -98,6 +99,7 @@ function startSidePanel() {
   initHealthChecks();
   initAutoSync();
   initEventListeners();
+  PlacementSheets.init(() => currentSheetRow);
   renderAlumniSection();
   initOnboardingTour();
 }
@@ -1191,6 +1193,7 @@ function resetToNewCompany() {
   chatRequest?.abort();
   currentDossier = null;
   currentChatContext = null;
+  currentSheetRow = null;
   chatHistory = [];
 
   // 2. Hide results and errors
@@ -1484,6 +1487,7 @@ async function runAnalysis() {
   const role = document.getElementById("input-role").value.trim();
   const ctc = document.getElementById("input-ctc").value.trim();
   const location = document.getElementById("input-location") ? document.getElementById("input-location").value.trim() : "";
+  const deadline = document.getElementById("input-deadline").value.trim();
   const probation = document.getElementById("input-probation") ? document.getElementById("input-probation").value.trim() : "";
   const eligibility = document.getElementById("input-eligibility") ? document.getElementById("input-eligibility").value.trim() : "";
   const skillsText = document.getElementById("input-skills") ? document.getElementById("input-skills").value.trim() : "";
@@ -1495,6 +1499,7 @@ async function runAnalysis() {
     return;
   }
 
+  const postingDate = PlacementSheets.findPostingDate(currentRawPageText, attachedPdfText, jd);
   const controller = new AbortController();
   analysisRequest = controller;
   const analyzeButton = document.getElementById("btn-analyze");
@@ -1579,6 +1584,7 @@ async function runAnalysis() {
       duration_seconds: durationSec
     });
     renderDossier(dossier);
+    currentSheetRow = [companyName, ctc, postingDate, deadline, location];
   } catch (error) {
     if (controller.signal.aborted) return;
     posthogCapture("analysis_failed", {

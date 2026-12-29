@@ -323,6 +323,7 @@
           <span class="tag-provider-badge" id="hero-provider-badge">Gemini</span>
           <span class="tag-meta" id="sources-count">13 sources</span>
         </div>
+        <button type="button" id="btn-google-sheets" class="btn-micro sheets-trigger">Save to Google Sheets</button>
       </section>
 
       <!-- AI Audit Quality & Evaluation Metrics Card -->
@@ -641,10 +642,31 @@
     </div>
   </dialog>
 
+  <dialog id="sheets-dialog" class="settings-modal data-consent" aria-labelledby="sheets-title">
+    <div class="settings-modal-header">
+      <h2 id="sheets-title" class="settings-modal-title">Save to Google Sheets?</h2>
+    </div>
+    <form id="sheets-form" class="settings-modal-body sheets-form">
+      <p>Review the row before saving it to your personal Placement Copilot Tracker. Leave any unknown fields blank.</p>
+      <label>Company <input type="text" name="company" required maxlength="240" autocomplete="off"></label>
+      <label>Stated CTC <input type="text" name="ctc" maxlength="240" autocomplete="off"></label>
+      <label>Posting date <input type="text" name="posting-date" maxlength="80" autocomplete="off"></label>
+      <label>Application deadline <input type="text" name="deadline" maxlength="160" autocomplete="off"></label>
+      <label>Location <input type="text" name="location" maxlength="240" autocomplete="off"></label>
+      <p id="sheets-status" role="status"></p>
+      <a id="sheets-tracker-link" target="_blank" rel="noopener noreferrer" hidden>Open your tracker</a>
+      <div class="sheets-actions">
+        <button type="button" id="btn-sheets-close" class="btn-micro">No</button>
+        <button type="submit" id="btn-sheets-save" class="btn-primary">Yes, save</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="../build-config.js"></script>
   <script src="vendor/purify.min.js"></script>
   <script src="vendor/marked.min.js"></script>
   <script src="vendor/mermaid.min.js"></script>
+  <script src="google-sheets.js"></script>
   <script src="sidepanel.js"></script>
 </body>
 </html>

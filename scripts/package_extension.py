@@ -1,6 +1,8 @@
 """Build a Chrome Web Store ZIP or a localhost release-preview ZIP."""
 
 import argparse
+import base64
+import binascii
 import json
 import re
 from pathlib import Path
@@ -14,6 +16,7 @@ PACKAGE_FILES = (
     "content.js",
     "sidepanel/sidepanel.html",
     "sidepanel/sidepanel.css",
+    "sidepanel/google-sheets.js",
     "sidepanel/sidepanel.js",
     "sidepanel/vendor/marked.min.js",
     "sidepanel/vendor/mermaid.min.js",
@@ -61,17 +64,39 @@ def validate_version(value):
         raise ValueError("Each version component must be 0–65535 and at least one must be nonzero.")
 
 
+def read_extension_public_key(path):
+    pem = path.read_text(encoding="utf-8-sig").strip()
+    lines = pem.splitlines()
+    if not lines or lines[0] != "-----BEGIN PUBLIC KEY-----" or lines[-1] != "-----END PUBLIC KEY-----":
+        raise ValueError("Supply an SPKI public key PEM. Private keys must never be packaged.")
+    encoded = "".join(lines[1:-1]).strip()
+    try:
+        if not base64.b64decode(encoded, validate=True):
+            raise ValueError("The extension public key PEM is empty.")
+    except binascii.Error as error:
+        raise ValueError("The extension public key PEM is invalid.") from error
+    return encoded
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--backend-url", required=True, help="Base HTTPS URL of the deployed backend")
     parser.add_argument("--version", required=True, help="Chrome extension version")
     parser.add_argument("--output", type=Path, required=True, help="Output ZIP path")
     parser.add_argument("--local-preview", action="store_true", help="Build for localhost testing only")
+    parser.add_argument("--extension-public-key", type=Path, help="SPKI public key PEM for a stable Chrome extension ID")
+    parser.add_argument("--google-sheets-client-id", help="Google OAuth Chrome Extension client ID")
     args = parser.parse_args()
     try:
         origin, host_permission = parse_origin(args.backend_url, args.local_preview)
         validate_version(args.version)
-    except ValueError as error:
+        public_key = read_extension_public_key(args.extension_public_key) if args.extension_public_key else None
+        sheets_client = args.google_sheets_client_id
+        if sheets_client and not re.fullmatch(r"[A-Za-z0-9-]+\.apps\.googleusercontent\.com", sheets_client):
+            raise ValueError("Use a Google OAuth Chrome Extension client ID.")
+        if sheets_client and not public_key:
+            raise ValueError("Supply the extension public key registered for this Chrome OAuth client.")
+    except (OSError, ValueError) as error:
         parser.error(str(error))
 
     if args.output.suffix.lower() != ".zip":
@@ -83,6 +108,15 @@ def main():
         permission for permission in manifest["host_permissions"]
         if permission.endswith(".thapar.edu/*")
     ] + [host_permission]
+    if public_key:
+        manifest["key"] = public_key
+    if sheets_client:
+        manifest["permissions"].append("identity")
+        manifest["host_permissions"].append("https://sheets.googleapis.com/*")
+        manifest["oauth2"] = {
+            "client_id": sheets_client,
+            "scopes": ["https://www.googleapis.com/auth/drive.file"],
+        }
     if args.local_preview:
         manifest["name"] += " (Local Preview)"
 
