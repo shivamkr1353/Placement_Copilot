@@ -4,7 +4,11 @@
 
 Placement Copilot is a Chrome extension for students using the Thapar Institute of Engineering and Technology (TIET) placement portal. Its side panel reads a placement notice or accepts manual job details, then brings company research, campus history, and interview preparation into one brief.
 
-**Release status** — The Chrome extension is available as an unpacked preview. The AWS backend is available for private demos through an SSH tunnel. Chrome Web Store submission is paused.
+**[Download Placement Copilot for Chrome](https://github.com/shivamkr1353/Placement_Copilot/releases/download/v1.4.1/placement-copilot-1.4.1.zip)**. This package connects to the hosted AWS backend and includes Gemini access.
+
+1. Extract the ZIP. In Chrome, open `chrome://extensions/` and turn on **Developer mode**.
+2. Click **Load unpacked** and select the folder containing `manifest.json`.
+3. Open **Placement Copilot** from the Extensions menu and review the data disclosure. Enter a company and role or upload a sample PDF, then choose **Analyze Company** and **Ask AI**. Automatic notice capture requires your own access to the Thapar placement portal.
 
 [Run locally](#local-setup) · [Reviewer walkthrough](#reviewer-walkthrough) · [Architecture](#architecture) · [Submission checklist](#submission-pack-checklist)
 
@@ -111,7 +115,7 @@ Known limits include scanned PDFs without selectable text and gaps in campus evi
 | Artifact | Status or link |
 | --- | --- |
 | 1. Public GitHub repo and local setup | [Public repo](https://github.com/shivamkr1353/Placement_Copilot) · [Local setup](#local-setup). Target under 10 minutes after prerequisites are installed. Setup time has not been measured. |
-| 2. Live cloud URL or screen recording | Private AWS demo verified. Shareable screen recording pending. |
+| 2. Live cloud URL or screen recording | [Installable Chrome demo connected to AWS](https://github.com/shivamkr1353/Placement_Copilot/releases/tag/v1.4.1). Shareable screen recording pending. |
 | 3. Two-minute demo video | **TBD** — add the shareable video URL after recording. |
 | 4. One-page case study | [Case study](docs/case-study.md) |
 | 5. Discovery notes | [Two anonymized student responses](docs/discovery-notes.md), including the reported practical-task baselines. |

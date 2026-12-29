@@ -11,6 +11,7 @@
 | Unpacked Chromium extension | Preview loaded locally with its service worker and side panel |
 | v1/v2 evaluation | Local API checks and model-backed Qwen notice extraction run on both revisions. Live Gemini report and chat evaluation is pending. [Results](eval-report.md) |
 | Private AWS demo | PDF upload, live analysis, and streaming chat passed with a fictional notice. Access requires an SSH tunnel. |
+| GitHub Chrome package | The full extension connects to the public HTTPS API on the same Mumbai instance. PDF auto-fill, live analysis, and streaming chat passed without a visitor Gemini key. [Chrome package](https://github.com/shivamkr1353/Placement_Copilot/releases/tag/v1.4.1) |
 | Chrome Web Store | Submission paused. |
 
 ## Local verification steps
@@ -25,6 +26,8 @@
 ## Private AWS demo
 
 The private backend runs on one Mumbai EC2 instance and listens on loopback. An authorized operator can forward local port 8000 to port 8000 on the instance over SSH and use the unpacked preview described in the [README](../README.md#local-setup).
+
+The downloadable extension uses a separate loopback backend behind Nginx on the same instance. Its Gemini key is stored in a service-only environment file. Public requests use the host’s Gemini quota and the backend’s existing request limits.
 
 ## AWS release steps
 
