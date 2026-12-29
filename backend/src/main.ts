@@ -284,12 +284,17 @@ app.post("/api/analyze", async (req: Request, res: Response) => {
     return;
   }
 
-  const cacheKeys = computeCacheKeys(body.company_name, body.role || "Software Engineer", body.page_url);
-  const primaryKey = cacheKeys[0];
+  // PDF auto-fill can leave notice details in individual fields after attachment removal.
+  const hasNoticeContent = Boolean(
+    body.additional_context || body.jd_text || body.raw_page_text ||
+    body.ctc_text || body.location || body.probation_note || body.eligibility_text || body.skills?.length
+  );
+  const cacheKeys = hasNoticeContent ? [] : computeCacheKeys(body.company_name, body.role || "Software Engineer", body.page_url);
+  const primaryKey = cacheKeys[0] ?? null;
   const clientId = (req.headers["x-client-id"] as string) || getClientIp(req);
 
   // 1. Check Cache
-  const [cachedData, hitKey] = await cacheService.get(cacheKeys);
+  const [cachedData, hitKey] = primaryKey ? await cacheService.get(cacheKeys) : [null, null];
   if (cachedData) {
     if (cachedData.campus_intel?.actual_database_questions) {
       const otherCollegesKw = ["dtu", "nsut", "nit", "iit", "bits", "coep", "iiit", "vit", "srm", "manipal", "pes"];
@@ -317,8 +322,8 @@ app.post("/api/analyze", async (req: Request, res: Response) => {
   }
 
   // 2. In-flight Deduplication
-  const isLeader = await cacheService.acquireDedupLock(primaryKey);
-  if (!isLeader) {
+  const isLeader = primaryKey ? await cacheService.acquireDedupLock(primaryKey) : false;
+  if (primaryKey && !isLeader) {
     console.log(`[API] Concurrent request detected for '${primaryKey}' - waiting on in-flight leader...`);
     const waited = await cacheService.waitForInFlight(primaryKey, 45000);
     if (waited) {
@@ -348,11 +353,12 @@ app.post("/api/analyze", async (req: Request, res: Response) => {
       fit_score: dossier.fit_score,
     });
 
-    // Store in cache
-    const dossierDict = JSON.parse(JSON.stringify(dossier));
-    dossierDict.is_cached = true;
-    dossierDict.cache_key = primaryKey;
-    await cacheService.set(cacheKeys, dossierDict);
+    if (primaryKey) {
+      const dossierDict = JSON.parse(JSON.stringify(dossier));
+      dossierDict.is_cached = true;
+      dossierDict.cache_key = primaryKey;
+      await cacheService.set(cacheKeys, dossierDict);
+    }
 
     // Return fresh to caller
     dossier.is_cached = false;
@@ -362,7 +368,7 @@ app.post("/api/analyze", async (req: Request, res: Response) => {
     console.error(`[API] Error analyzing company: ${err.message}`);
     res.status(500).json({ detail: "Internal server error occurred during company analysis. Please try again." });
   } finally {
-    if (isLeader) {
+    if (primaryKey && isLeader) {
       await cacheService.releaseDedupLock(primaryKey);
     }
   }

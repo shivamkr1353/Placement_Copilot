@@ -47,20 +47,22 @@ export function computeAutofillCacheKeys(pageUrl?: string, rawText?: string): st
 }
 
 export function computeCacheKeys(companyName: string, role: string, pageUrl?: string): string[] {
+  // Older dossier keys may contain user-supplied notice text.
+  const prefix = "dossier-v2";
   const keys: string[] = [];
   const jobId = extractJobId(pageUrl);
   if (jobId) {
-    keys.push(`dossier:job:${jobId}`);
+    keys.push(`${prefix}:job:${jobId}`);
   } else if (pageUrl && pageUrl.trim().startsWith("http")) {
     const cleanUrl = pageUrl.trim().split("?")[0].replace(/\/+$/, "").toLowerCase();
     if (cleanUrl.length > 10) {
-      keys.push(`dossier:url:${cleanUrl}`);
+      keys.push(`${prefix}:url:${cleanUrl}`);
     }
   }
 
   const normCompany = normalizeString(companyName);
   const normRole = normalizeString(role) || "software engineer";
-  const companyRoleKey = `dossier:${normCompany}:${normRole}`;
+  const companyRoleKey = `${prefix}:${normCompany}:${normRole}`;
   if (!keys.includes(companyRoleKey)) {
     keys.push(companyRoleKey);
   }

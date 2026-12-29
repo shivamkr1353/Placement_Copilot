@@ -3,6 +3,7 @@ import app from "../src/main";
 import { campusService } from "../src/services/campus_service";
 import { cacheService } from "../src/services/cache_service";
 import { ragService } from "../src/services/rag_service";
+import { orchestrator } from "../src/orchestrator";
 import axios from "axios";
 
 let server: http.Server;
@@ -148,14 +149,19 @@ async function runTests() {
     
     // 6A: Optum Analysis (Visiting company with rich DB questions)
     console.log("  -> Analyzing 'Optum'...");
-    const optumAnalyzeRes = await axios.post(`${BASE_URL}/api/analyze`, {
+    const optumLookup = {
       company_name: "Optum",
       role: "Software Engineer",
-      ctc_text: "14.5 LPA",
       page_url: "https://recruit.thapar.edu/jobs/optum-tdp-test-uuid",
-    });
+    };
+    await cacheService.set(
+      ["dossier:job:optum-tdp-test-uuid", "dossier:optum:software engineer"],
+      { legacy_private_text: "Fictional text from the old cache format" }
+    );
+    const optumAnalyzeRes = await axios.post(`${BASE_URL}/api/analyze`, optumLookup);
     assert(optumAnalyzeRes.status === 200, "Optum analysis should return 200");
     const optumDossier = optumAnalyzeRes.data;
+    assert(optumDossier.is_cached === false, "Analysis should ignore legacy cache entries");
     assert(optumDossier.company_name === "Optum", "Company name should be Optum");
     assert(optumDossier.campus_intel.actual_database_questions.length > 20, "Optum should have >20 Thapar questions");
     assert(optumDossier.campus_intel.actual_database_questions.every((q: any) => !["dtu", "nsut", "nit", "bits"].some((col) => (q.source_drive || "").toLowerCase().includes(col))), "actual_database_questions must strictly exclude other colleges");
@@ -168,13 +174,43 @@ async function runTests() {
 
     // 6B: Test Cache for Optum
     console.log("  -> Testing Analysis Cache for 'Optum'...");
-    const optumCacheRes = await axios.post(`${BASE_URL}/api/analyze`, {
-      company_name: "Optum",
-      role: "Software Engineer",
-      page_url: "https://recruit.thapar.edu/jobs/optum-tdp-test-uuid",
-    });
+    const optumCacheRes = await axios.post(`${BASE_URL}/api/analyze`, optumLookup);
     assert(optumCacheRes.data.is_cached === true, "Analysis cache should be HIT on repeat request");
     console.log(`  ✓ Analysis Cache HIT verified (${optumCacheRes.data.cache_key})`);
+
+    // Use fictional inputs and a local report stub to check cache isolation independently of Gemini.
+    const analyze = orchestrator.executeTaskGraph;
+    const noticeInputs = [
+      { additional_context: "Fictional private PDF and notes" },
+      { jd_text: "Fictional text retained by PDF auto-fill" },
+    ];
+    const cacheBeforePrivate = { ...cacheService.getStats() };
+    try {
+      orchestrator.executeTaskGraph = async (request) => ({
+        ...optumDossier,
+        campus_intel: {
+          ...optumDossier.campus_intel,
+          additional_details: request.additional_context || request.jd_text,
+        },
+      });
+      const privateReports = await Promise.all(noticeInputs.map((input) =>
+        axios.post(`${BASE_URL}/api/analyze`, { ...optumLookup, ...input })
+      ));
+      for (const [index, report] of privateReports.entries()) {
+        const input = noticeInputs[index];
+        assert(report.data.is_cached === false && report.data.cache_key === null, "Private analysis must bypass the shared cache");
+        assert(report.data.campus_intel.additional_details === (input.additional_context || input.jd_text), "Private report should contain only its own notice");
+      }
+      const cacheAfterPrivate = cacheService.getStats();
+      assert(cacheAfterPrivate.hits === cacheBeforePrivate.hits && cacheAfterPrivate.misses === cacheBeforePrivate.misses, "Private analyses must not read the shared cache");
+      assert(cacheAfterPrivate.writes === cacheBeforePrivate.writes, "Private analyses must not write to the shared cache");
+    } finally {
+      orchestrator.executeTaskGraph = analyze;
+    }
+    const ordinaryReport = await axios.post(`${BASE_URL}/api/analyze`, optumLookup);
+    assert(ordinaryReport.data.is_cached === true, "Plain lookups should still reuse the shared report");
+    assert(ordinaryReport.data.campus_intel.additional_details === optumDossier.campus_intel.additional_details, "The shared report must stay free of private notice text");
+    console.log("  ✓ Private PDF and notes bypassed the shared cache");
 
     // 6C: Razorpay Analysis (Testing Thapar-only segregation: 0 DB questions & 5% PPO Red Flag)
     console.log("  -> Analyzing 'Razorpay' (Verifying Thapar-only segregation & 5% PPO warning)...");
