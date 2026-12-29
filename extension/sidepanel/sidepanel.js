@@ -670,8 +670,151 @@ function resetSyncBtn() {
   }
 }
 
+async function handlePdfUpload(file) {
+  const dropzone = document.getElementById("pdf-dropzone");
+  const statusBadge = document.getElementById("pdf-status-badge");
+  const filenameEl = document.getElementById("pdf-filename");
+  const metaEl = document.getElementById("pdf-meta");
+  const autoParse = Boolean(document.getElementById("chk-auto-parse-pdf")?.checked);
+
+  if (!file || !file.name.toLowerCase().endsWith(".pdf")) {
+    showError("Please upload a valid PDF document (.pdf).");
+    return false;
+  }
+
+  if (file.size > 25 * 1024 * 1024) {
+    showError("PDF exceeds 25 MB limit.");
+    return false;
+  }
+
+  hideError();
+  if (statusBadge) statusBadge.style.display = "flex";
+  if (dropzone) dropzone.style.display = "none";
+  if (filenameEl) filenameEl.innerText = file.name;
+  if (metaEl) metaEl.innerText = "Extracting PDF text…";
+
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("auto_parse", autoParse ? "true" : "false");
+
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/extract-pdf`, {
+      method: "POST",
+      headers: userGeminiApiKey ? { "X-Gemini-Api-Key": userGeminiApiKey } : {},
+      body: formData
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(errText);
+    }
+
+    const data = await res.json();
+    attachedPdfText = data.extracted_text || "";
+    attachedPdfFilename = data.filename || file.name;
+
+    if (metaEl) {
+      metaEl.innerText = `${data.num_pages || 1} page${data.num_pages > 1 ? "s" : ""} • ${data.word_count || 0} words attached`;
+    }
+
+    // If auto-fill is requested and we got fields from LLM, populate the inputs
+    if (data.parsed_fields && autoParse) {
+      populateInputs(data.parsed_fields);
+    }
+    return true;
+  } catch (err) {
+    attachedPdfText = "";
+    attachedPdfFilename = "";
+    if (metaEl) metaEl.innerText = "Extraction failed";
+    showError(`PDF error: ${err.message}`);
+    return false;
+  }
+}
+
+// Helper: Render auto-detected portal documents (JD / Salary breakdown PDFs)
+function renderDetectedDocuments(detectedPdfs) {
+  const container = document.getElementById("detected-docs-container");
+  const listEl = document.getElementById("detected-docs-list");
+  const countBadge = document.getElementById("detected-docs-count");
+
+  if (!container || !listEl) return;
+  if (!detectedPdfs || detectedPdfs.length === 0) {
+    container.style.display = "none";
+    return;
+  }
+
+  container.style.display = "block";
+  if (countBadge) countBadge.innerText = `${detectedPdfs.length} Found`;
+  listEl.innerHTML = "";
+
+  detectedPdfs.forEach(pdf => {
+    const item = document.createElement("div");
+    item.className = "doc-chip-item";
+
+    const typeTag = pdf.type === "salary" ? "Salary Breakdown" : (pdf.type === "jd" ? "Job Description" : "Portal Notice");
+
+    item.innerHTML = `
+      <div style="display:flex; align-items:center; min-width:0;">
+        <span class="doc-chip-tag">${typeTag}</span>
+        <span class="doc-chip-title" title="${escapeHtml(pdf.title)}">${escapeHtml(pdf.title)}</span>
+      </div>
+      <button type="button" class="btn-chip-ingest">
+        Ingest PDF
+      </button>
+    `;
+
+    const ingestBtn = item.querySelector("button");
+    ingestBtn.addEventListener("click", async () => {
+      ingestBtn.disabled = true;
+      ingestBtn.innerText = "Fetching...";
+      try {
+        // Attempt fetch with browser session credentials
+        const resp = await fetch(pdf.url, { credentials: "include" });
+        if (!resp.ok) {
+          // Fallback to backend URL endpoint
+          const bResp = await fetch(`${BACKEND_URL}/api/extract-pdf-from-url`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...(userGeminiApiKey ? { "X-Gemini-API-Key": userGeminiApiKey } : {}),
+            },
+            body: JSON.stringify({ url: pdf.url, auto_parse: true })
+          });
+          if (!bResp.ok) throw new Error("Could not download document");
+          const bData = await bResp.json();
+          attachedPdfText = (attachedPdfText ? attachedPdfText + "\n\n" : "") + (bData.extracted_text || "");
+          attachedPdfFilename = bData.filename || pdf.filename;
+          ingestBtn.className = "btn-chip-ingest btn-chip-ingested";
+          ingestBtn.innerText = `Ingested (${bData.num_pages || 1}p)`;
+          if (bData.parsed_fields) populateInputs(bData.parsed_fields);
+          return;
+        }
+
+        const blob = await resp.blob();
+        const file = new File([blob], pdf.filename || "Placement_Doc.pdf", { type: "application/pdf" });
+        if (!(await handlePdfUpload(file))) throw new Error("PDF extraction failed");
+        ingestBtn.className = "btn-chip-ingest btn-chip-ingested";
+        ingestBtn.innerText = "Ingested";
+      } catch (err) {
+        console.error("[Placement Copilot] PDF Ingestion error:", err);
+        ingestBtn.innerText = "Fetch failed";
+        setTimeout(() => {
+          ingestBtn.disabled = false;
+          ingestBtn.innerText = "Retry Ingest";
+        }, 3000);
+      }
+    });
+
+    listEl.appendChild(item);
+  });
+}
+
 // Live Page Scraper + LLM Conversion Engine
-async function scrapeAndExtractFromTab() {
+function hasExtractedIdentity(value) {
+  return typeof value === "string" && !/^(?:unknown(?: company)?|technical role|n\/a)?$/i.test(value.trim());
+}
+
+async function scrapeAndExtractFromTab(forceRefresh = false) {
   posthogCapture("autofill_clicked");
   const syncBtn = document.getElementById("btn-sync-page");
   const aiBadge = document.getElementById("ai-extract-badge");
@@ -690,6 +833,7 @@ async function scrapeAndExtractFromTab() {
 
   let scrapedText = "";
   let pageUrl = "";
+  let detectedData;
 
   try {
     const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -714,9 +858,9 @@ async function scrapeAndExtractFromTab() {
           const blob = await pdfResp.blob();
           const cleanName = pageUrl.split("/").pop().split("?")[0] || "Drive_Notice.pdf";
           const file = new File([blob], cleanName, { type: "application/pdf" });
-          await handlePdfUpload(file);
+          const extracted = await handlePdfUpload(file);
           if (aiBadge) {
-            aiBadge.innerText = "Active PDF Extracted";
+            aiBadge.innerText = extracted ? "Active PDF Extracted" : "PDF extraction failed";
             aiBadge.className = "badge-ai";
             setTimeout(() => { if (aiBadge) aiBadge.classList.add("rs-hidden"); }, 4000);
           }
@@ -746,6 +890,7 @@ async function scrapeAndExtractFromTab() {
       });
 
       if (response && response.raw_page_text) {
+        detectedData = response;
         scrapedText = response.raw_page_text;
         // Pre-fill initial heuristic data so user sees instant values
         populateInputs(response);
@@ -805,13 +950,13 @@ async function scrapeAndExtractFromTab() {
     const primaryCacheKey = jobId ? `autofill_cache_job_${jobId}` : `autofill_cache_url_${cleanUrl}`;
 
     // Step 2A: Check local client cache first for instant 0ms retrieval
-    const localCached = await new Promise((resolve) => {
+    const localCached = !forceRefresh && await new Promise((resolve) => {
       chrome.storage.local.get([primaryCacheKey], (res) => {
         resolve(res && res[primaryCacheKey] ? res[primaryCacheKey] : null);
       });
     });
 
-    if (localCached && typeof localCached === "object" && localCached.company_name) {
+    if (hasExtractedIdentity(localCached?.company_name) && hasExtractedIdentity(localCached?.role)) {
       console.log(`[Placement Copilot] Client-side Autofill Cache HIT for ${jobId || cleanUrl}`);
       populateInputs(localCached, true);
       chrome.storage.local.set({ last_extracted_company: localCached });
@@ -837,25 +982,27 @@ async function scrapeAndExtractFromTab() {
       body: JSON.stringify({
         raw_page_text: scrapedText,
         page_url: pageUrl,
-        provider: "gemini"
+        provider: "gemini",
+        force_refresh: forceRefresh
       })
     });
 
     if (res.ok) {
       const parsedJson = await res.json();
       parsedJson.page_url = pageUrl;
-      console.log("[Placement Copilot] LLM Parsed JSON:", parsedJson);
+      for (const field of ["company_name", "role"]) {
+        if (!hasExtractedIdentity(parsedJson[field])) {
+          parsedJson[field] = hasExtractedIdentity(detectedData?.[field]) ? detectedData[field] : "";
+        }
+      }
 
       // Step 3: Save to client-side cache keyed by Job ID and Clean URL
-      const cacheToSave = {
-        last_extracted_company: parsedJson,
-        [primaryCacheKey]: parsedJson
-      };
-      if (jobId) {
-        cacheToSave[`autofill_cache_job_${jobId}`] = parsedJson;
+      if (hasExtractedIdentity(parsedJson.company_name) && hasExtractedIdentity(parsedJson.role)) {
+        chrome.storage.local.set({
+          [primaryCacheKey]: parsedJson,
+          [`autofill_cache_url_${cleanUrl}`]: parsedJson
+        });
       }
-      cacheToSave[`autofill_cache_url_${cleanUrl}`] = parsedJson;
-      chrome.storage.local.set(cacheToSave);
 
       // Fill the input fields in the form with the parsed JSON
       populateInputs(parsedJson, true);
@@ -1147,7 +1294,7 @@ function initEventListeners() {
     }
   });
 
-  document.getElementById("btn-sync-page").addEventListener("click", scrapeAndExtractFromTab);
+  document.getElementById("btn-sync-page").addEventListener("click", () => scrapeAndExtractFromTab(true));
   document.getElementById("btn-analyze").addEventListener("click", runAnalysis);
 
   const resetCompanyBtn = document.getElementById("btn-reset-company");
@@ -1188,10 +1335,7 @@ function initEventListeners() {
   const dropzone = document.getElementById("pdf-dropzone");
   const fileInput = document.getElementById("input-pdf-file");
   const statusBadge = document.getElementById("pdf-status-badge");
-  const filenameEl = document.getElementById("pdf-filename");
-  const metaEl = document.getElementById("pdf-meta");
   const removeBtn = document.getElementById("btn-remove-pdf");
-  const autoParseChk = document.getElementById("chk-auto-parse-pdf");
 
   if (dropzone && fileInput) {
     dropzone.addEventListener("click", () => fileInput.click());
@@ -1214,9 +1358,9 @@ function initEventListeners() {
     });
 
     fileInput.addEventListener("change", (e) => {
-      if (e.target.files && e.target.files.length > 0) {
-        handlePdfUpload(e.target.files[0]);
-      }
+      const file = e.target.files?.[0];
+      if (file) handlePdfUpload(file);
+      e.target.value = "";
     });
   }
 
@@ -1227,135 +1371,6 @@ function initEventListeners() {
       if (fileInput) fileInput.value = "";
       if (statusBadge) statusBadge.style.display = "none";
       if (dropzone) dropzone.style.display = "flex";
-    });
-  }
-
-  async function handlePdfUpload(file) {
-    if (!file || !file.name.toLowerCase().endsWith(".pdf")) {
-      showError("Please upload a valid PDF document (.pdf).");
-      return;
-    }
-
-    if (file.size > 25 * 1024 * 1024) {
-      showError("PDF exceeds 25 MB limit.");
-      return;
-    }
-
-    hideError();
-    if (statusBadge) statusBadge.style.display = "flex";
-    if (dropzone) dropzone.style.display = "none";
-    if (filenameEl) filenameEl.innerText = file.name;
-    if (metaEl) metaEl.innerText = "Extracting & analyzing with Local AI...";
-
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("auto_parse", autoParseChk && autoParseChk.checked ? "true" : "false");
-
-    try {
-      const res = await fetch(`${BACKEND_URL}/api/extract-pdf`, {
-        method: "POST",
-        headers: userGeminiApiKey ? { "X-Gemini-Api-Key": userGeminiApiKey } : {},
-        body: formData
-      });
-
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(errText);
-      }
-
-      const data = await res.json();
-      attachedPdfText = data.extracted_text || "";
-      attachedPdfFilename = data.filename || file.name;
-
-      if (metaEl) {
-        metaEl.innerText = `${data.num_pages || 1} page${data.num_pages > 1 ? "s" : ""} • ${data.word_count || 0} words attached`;
-      }
-
-      // If auto-fill is requested and we got fields from LLM, populate the inputs
-      if (data.parsed_fields && autoParseChk && autoParseChk.checked) {
-        populateInputs(data.parsed_fields);
-      }
-    } catch (err) {
-      if (metaEl) metaEl.innerText = "Extraction failed";
-      showError(`PDF error: ${err.message}`);
-    }
-  }
-
-  // Helper: Render auto-detected portal documents (JD / Salary breakdown PDFs)
-  function renderDetectedDocuments(detectedPdfs) {
-    const container = document.getElementById("detected-docs-container");
-    const listEl = document.getElementById("detected-docs-list");
-    const countBadge = document.getElementById("detected-docs-count");
-
-    if (!container || !listEl) return;
-    if (!detectedPdfs || detectedPdfs.length === 0) {
-      container.style.display = "none";
-      return;
-    }
-
-    container.style.display = "block";
-    if (countBadge) countBadge.innerText = `${detectedPdfs.length} Found`;
-    listEl.innerHTML = "";
-
-    detectedPdfs.forEach(pdf => {
-      const item = document.createElement("div");
-      item.className = "doc-chip-item";
-
-      const typeTag = pdf.type === "salary" ? "Salary Breakdown" : (pdf.type === "jd" ? "Job Description" : "Portal Notice");
-
-      item.innerHTML = `
-        <div style="display:flex; align-items:center; min-width:0;">
-          <span class="doc-chip-tag">${typeTag}</span>
-          <span class="doc-chip-title" title="${escapeHtml(pdf.title)}">${escapeHtml(pdf.title)}</span>
-        </div>
-        <button type="button" class="btn-chip-ingest">
-          Ingest PDF
-        </button>
-      `;
-
-      const ingestBtn = item.querySelector("button");
-      ingestBtn.addEventListener("click", async () => {
-        ingestBtn.disabled = true;
-        ingestBtn.innerText = "Fetching...";
-        try {
-          // Attempt fetch with browser session credentials
-          const resp = await fetch(pdf.url, { credentials: "include" });
-          if (!resp.ok) {
-            // Fallback to backend URL endpoint
-            const bResp = await fetch(`${BACKEND_URL}/api/extract-pdf-from-url`, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                ...(userGeminiApiKey ? { "X-Gemini-API-Key": userGeminiApiKey } : {}),
-              },
-              body: JSON.stringify({ url: pdf.url, auto_parse: true })
-            });
-            if (!bResp.ok) throw new Error("Could not download document");
-            const bData = await bResp.json();
-            attachedPdfText = (attachedPdfText ? attachedPdfText + "\n\n" : "") + (bData.extracted_text || "");
-            attachedPdfFilename = bData.filename || pdf.filename;
-            ingestBtn.className = "btn-chip-ingest btn-chip-ingested";
-            ingestBtn.innerText = `Ingested (${bData.num_pages || 1}p)`;
-            if (bData.parsed_fields) populateInputs(bData.parsed_fields);
-            return;
-          }
-
-          const blob = await resp.blob();
-          const file = new File([blob], pdf.filename || "Placement_Doc.pdf", { type: "application/pdf" });
-          await handlePdfUpload(file);
-          ingestBtn.className = "btn-chip-ingest btn-chip-ingested";
-          ingestBtn.innerText = "Ingested";
-        } catch (err) {
-          console.error("[Placement Copilot] PDF Ingestion error:", err);
-          ingestBtn.innerText = "Fetch failed";
-          setTimeout(() => {
-            ingestBtn.disabled = false;
-            ingestBtn.innerText = "Retry Ingest";
-          }, 3000);
-        }
-      });
-
-      listEl.appendChild(item);
     });
   }
 
@@ -1773,22 +1788,23 @@ function renderDossier(dossier) {
       const div = document.createElement("div");
       div.className = "campus-card";
 
-      const ctcVal = v.ctc_lpa ? `${v.ctc_lpa} LPA` : (v.ctc_text || "Standard Drive");
+      const ctcVal = v.ctc_lpa != null ? `${v.ctc_lpa} LPA` : (v.ctc_text || "Not recorded");
       const branchStr = (v.branches_allowed && v.branches_allowed.length > 0)
         ? v.branches_allowed.join(", ")
-        : "All Eligible Branches";
+        : "Not recorded";
+      const visitLabel = [v.year ? `${v.year} drive` : "", v.batch].filter(Boolean).join(" · ") || "Date not recorded";
 
       div.innerHTML = `
         <div class="campus-top">
           <div>
             <div class="campus-role">${escapeHtml(v.role || "Technical Role")}</div>
-            <div class="campus-year">Batch ${v.year || 2024} Drive (${escapeHtml(v.batch || "Campus Notice")})</div>
+            <div class="campus-year">${escapeHtml(visitLabel)}</div>
           </div>
           <span class="campus-ctc-pill">${escapeHtml(ctcVal)}</span>
         </div>
         <div class="campus-grid">
-          <div><span style="color:var(--text-muted)">Selected:</span> ${escapeHtml(String(v.final_selects ?? "Pending"))}</div>
-          <div><span style="color:var(--text-muted)">CGPA:</span> ${escapeHtml(v.eligibility_cgpa || "None")}</div>
+          <div><span style="color:var(--text-muted)">Selected:</span> ${escapeHtml(String(v.final_selects ?? "Not recorded"))}</div>
+          <div><span style="color:var(--text-muted)">CGPA:</span> ${escapeHtml(v.eligibility_cgpa || "Not recorded")}</div>
         </div>
         <div style="font-size:10px; color:var(--text-muted); margin-bottom:4px;">
           Branches: <span style="color:var(--text-secondary)">${escapeHtml(branchStr)}</span>
@@ -2520,6 +2536,34 @@ function resetChatForCompany(companyName, roleName) {
   }
 }
 
+async function readChatStream(body, onDelta) {
+  const reader = body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) throw new Error("Chat stream ended before completion.");
+      buffer += value;
+      const events = buffer.split(/\r?\n\r?\n/);
+      buffer = events.pop();
+      for (const event of events) {
+        if (!event.startsWith("data:")) continue;
+        const payload = event.slice(5).trim();
+        if (payload === "[DONE]") return;
+        const { delta } = JSON.parse(payload);
+        if (typeof delta === "string" && delta) onDelta(delta);
+      }
+    }
+  } finally {
+    try {
+      await reader.cancel();
+    } catch {
+      // The stream can already be closed or failed.
+    }
+    reader.releaseLock();
+  }
+}
+
 async function sendChatMessage() {
   const inputEl = document.getElementById("chat-input");
   const query = inputEl.value.trim();
@@ -2536,6 +2580,8 @@ async function sendChatMessage() {
 
   chatHistory.push({ role: "user", content: query });
   const assistantBubble = appendMessage("assistant", "*Checking company records, reviews, and salary data...*");
+  let fullResponse = "";
+  let streaming = false;
 
   try {
     const extraNotes = document.getElementById("input-additional-notes") ? document.getElementById("input-additional-notes").value.trim() : "";
@@ -2566,41 +2612,24 @@ async function sendChatMessage() {
 
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-    let fullResponse = "";
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder("utf-8");
-
-    // Live streaming throttle with requestAnimationFrame
+    if (!res.body) throw new Error("The backend returned no chat stream.");
     let renderScheduled = false;
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-
-      const chunk = decoder.decode(value, { stream: true });
-      const lines = chunk.split("\n\n");
-
-      for (const line of lines) {
-        if (line.startsWith("data: ")) {
-          const dataStr = line.replace("data: ", "").trim();
-          if (dataStr === "[DONE]") break;
-          try {
-            const parsed = JSON.parse(dataStr);
-            if (parsed.delta) {
-              fullResponse += parsed.delta;
-              if (!renderScheduled) {
-                renderScheduled = true;
-                requestAnimationFrame(() => {
-                  renderMarkdown(assistantBubble, fullResponse, false);
-                  scrollChatToBottom();
-                  renderScheduled = false;
-                });
-              }
-            }
-          } catch (e) {}
-        }
+    streaming = true;
+    await readChatStream(res.body, (delta) => {
+      fullResponse += delta;
+      if (!renderScheduled) {
+        renderScheduled = true;
+        requestAnimationFrame(() => {
+          if (streaming) {
+            renderMarkdown(assistantBubble, fullResponse, false);
+            scrollChatToBottom();
+          }
+          renderScheduled = false;
+        });
       }
-    }
+    });
+    streaming = false;
+    if (!fullResponse.trim()) throw new Error("The backend returned an empty answer.");
 
     // Final render with full Mermaid flowchart compilation
     await renderMarkdown(assistantBubble, fullResponse, true);
@@ -2608,7 +2637,13 @@ async function sendChatMessage() {
 
     chatHistory.push({ role: "assistant", content: fullResponse });
   } catch (err) {
-    assistantBubble.innerHTML = `<span style="color:#ef4444;">[Doubt Solver: Error communicating with model service - ${escapeHtml(err.message)}]</span>`;
+    streaming = false;
+    if (fullResponse) await renderMarkdown(assistantBubble, fullResponse, false);
+    else assistantBubble.textContent = "";
+    const notice = document.createElement("p");
+    notice.textContent = `Chat error: ${err.message} Try sending your question again.`;
+    assistantBubble.appendChild(notice);
+    scrollChatToBottom();
   }
 }
 

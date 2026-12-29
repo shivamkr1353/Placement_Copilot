@@ -1,4 +1,5 @@
 import axios from "axios";
+import { createInterface } from "node:readline";
 import { GEMINI_API_KEY, GEMINI_MODELS } from "../config";
 import { telemetry } from "./telemetry_service";
 
@@ -714,8 +715,8 @@ STRICT FORMATTING & RESPONSE STRUCTURE RULES:
         generationConfig: { temperature: 0.3 },
       };
 
+      let streamSuccess = false;
       try {
-        let streamSuccess = false;
         const res = await axios.post(url, payload, {
           headers,
           responseType: "stream",
@@ -723,30 +724,20 @@ STRICT FORMATTING & RESPONSE STRUCTURE RULES:
         });
 
         if (res.status === 200) {
-          let buffer = "";
-          for await (const chunk of res.data) {
-            buffer += chunk.toString("utf-8");
-            const lines = buffer.split("\n");
-            buffer = lines.pop() || "";
-
-            for (const line of lines) {
-              if (line.startsWith("data:")) {
-                const lineData = line.slice(5).trim();
-                if (!lineData) continue;
-                try {
-                  const chunkJson = JSON.parse(lineData);
-                  const candidates = chunkJson.candidates || [];
-                  if (candidates.length > 0) {
-                    const parts = candidates[0].content?.parts || [];
-                    for (const p of parts) {
-                      if (p.text) {
-                        streamSuccess = true;
-                        yield p.text;
-                      }
-                    }
-                  }
-                } catch {}
+          const lines = createInterface({ input: res.data, crlfDelay: Infinity });
+          for await (const line of lines) {
+            if (!line.startsWith("data:")) continue;
+            const payload = line.slice(5).trim();
+            if (!payload || payload === "[DONE]") continue;
+            const candidate = JSON.parse(payload).candidates?.[0];
+            for (const part of candidate?.content?.parts || []) {
+              if (part.text) {
+                streamSuccess = true;
+                yield part.text;
               }
+            }
+            if (candidate?.finishReason === "MAX_TOKENS" && streamSuccess) {
+              yield "\n\n> Gemini reached its response length limit. Ask a follow-up to continue.";
             }
           }
 
@@ -754,6 +745,10 @@ STRICT FORMATTING & RESPONSE STRUCTURE RULES:
         }
       } catch (e: any) {
         console.warn(`[GeminiService] streamChat error with ${model}: ${e.message}`);
+        if (streamSuccess) {
+          yield "\n\n> Gemini was interrupted. Ask a follow-up to continue.";
+          return;
+        }
       }
     }
 

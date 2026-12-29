@@ -472,15 +472,14 @@ export class CampusService {
       const name = (item.companyName || item.company_name || "").trim();
       if (!name) continue;
 
-      let year = 2024;
+      let year: number | undefined;
       const nd = String(item.noticeDate || "");
       const m = nd.match(/(\d{4})/);
       if (m) {
         year = parseInt(m[1], 10);
       } else if (item._createdAt?.seconds) {
-        try {
-          year = new Date(item._createdAt.seconds * 1000).getFullYear();
-        } catch {}
+        const createdYear = new Date(item._createdAt.seconds * 1000).getUTCFullYear();
+        if (Number.isFinite(createdYear)) year = createdYear;
       }
 
       const offers = Array.isArray(item.offers) ? item.offers : [];
@@ -489,10 +488,10 @@ export class CampusService {
       for (const off of offers) {
         if (!off || typeof off !== "object") continue;
         let ctcVal: number | null = null;
-        const ctcStr = String(off.ctc || "");
-        const digits = ctcStr.replace(/,/g, "").match(/\d+/g);
-        if (digits) {
-          const num = parseFloat(digits[0]);
+        const ctcStr = String(off.ctc ?? "").trim();
+        const numericCtc = ctcStr.replace(/,/g, "");
+        if (/^\d+(?:\.\d+)?$/.test(numericCtc)) {
+          const num = Number(numericCtc);
           ctcVal = num > 10000 ? Math.round((num / 100000.0) * 100) / 100 : num;
         }
 
@@ -516,14 +515,14 @@ export class CampusService {
 
         visits.push({
           year,
-          batch: off.batch ? String(off.batch) : `${year} Batch`,
+          batch: off.batch ? String(off.batch) : undefined,
           role: off.jobRole || off.roleName || off.role || "Technical Role",
           ctc_lpa: ctcVal,
           ctc_text: ctcStr || (ctcVal ? `₹${ctcVal} LPA` : "Not Disclosed"),
           base_pay_lpa: null,
           shortlisted_oa: null,
           final_selects: typeof selected === "string" ? selected.trim() || null : selected ?? null,
-          interview_rounds: ["Online Assessment", "Technical Interview", "HR Round"],
+          interview_rounds: Array.isArray(off.interview_rounds) ? off.interview_rounds.map(String) : [],
           eligibility_cgpa: cutoff ? `CGPA >= ${cutoff}` : "",
           branches_allowed: Array.isArray(branches) ? branches.map(String) : [],
           notes: notesParts.join(" | "),
