@@ -1273,7 +1273,7 @@ function initEventListeners() {
 
       // If auto-fill is requested and we got fields from LLM, populate the inputs
       if (data.parsed_fields && autoParseChk && autoParseChk.checked) {
-        populateExtractedFields(data.parsed_fields, false);
+        populateInputs(data.parsed_fields);
       }
     } catch (err) {
       if (metaEl) metaEl.innerText = "Extraction failed";
@@ -1324,7 +1324,10 @@ function initEventListeners() {
             // Fallback to backend URL endpoint
             const bResp = await fetch(`${BACKEND_URL}/api/extract-pdf-from-url`, {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: {
+                "Content-Type": "application/json",
+                ...(userGeminiApiKey ? { "X-Gemini-API-Key": userGeminiApiKey } : {}),
+              },
               body: JSON.stringify({ url: pdf.url, auto_parse: true })
             });
             if (!bResp.ok) throw new Error("Could not download document");
@@ -1333,7 +1336,7 @@ function initEventListeners() {
             attachedPdfFilename = bData.filename || pdf.filename;
             ingestBtn.className = "btn-chip-ingest btn-chip-ingested";
             ingestBtn.innerText = `Ingested (${bData.num_pages || 1}p)`;
-            if (bData.parsed_fields) populateExtractedFields(bData.parsed_fields, false);
+            if (bData.parsed_fields) populateInputs(bData.parsed_fields);
             return;
           }
 

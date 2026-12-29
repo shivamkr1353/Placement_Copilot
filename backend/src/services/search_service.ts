@@ -1,5 +1,9 @@
 import axios from "axios";
-import * as cheerio from "cheerio";
+import { selectAll, selectOne } from "css-select";
+import { textContent } from "domutils";
+import { parse } from "parse5";
+import { adapter as treeAdapter } from "parse5-htmlparser2-tree-adapter";
+import { safeHttpFetch } from "./security_utils";
 
 export interface SearchResult {
   title: string;
@@ -12,6 +16,7 @@ const BROWSER_HEADERS = {
   Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
   "Accept-Language": "en-US,en;q=0.9",
 };
+const SEARCH_RESPONSE_LIMIT = 2 * 1024 * 1024;
 
 export class SearchService {
   private tavilyKey: string = (process.env.TAVILY_API_KEY || "").trim();
@@ -40,16 +45,20 @@ export class SearchService {
             "Content-Type": "application/x-www-form-urlencoded",
           },
           timeout: 6000,
+          maxContentLength: SEARCH_RESPONSE_LIMIT,
         }
       );
 
       if (resp.status === 200 && resp.data) {
-        const $ = cheerio.load(resp.data);
-        $(".result").each((_, el) => {
-          if (results.length >= maxResults) return;
-          const title = $(el).find(".result__title .result__a").text().trim();
-          let href = $(el).find(".result__title .result__a").attr("href") || "";
-          const snippet = $(el).find(".result__snippet").text().trim();
+        const document = parse(resp.data, { treeAdapter });
+        for (const result of selectAll(".result", document.children)) {
+          if (results.length >= maxResults) break;
+          if (!("children" in result)) continue;
+          const link = selectOne(".result__title .result__a", result.children);
+          const description = selectOne(".result__snippet", result.children);
+          const title = link ? textContent(link).trim() : "";
+          let href = link && "attribs" in link ? link.attribs.href || "" : "";
+          const snippet = description ? textContent(description).trim() : "";
 
           // DuckDuckGo redirects often look like /l/?uddg=https%3A%2F%2F...
           if (href.includes("uddg=")) {
@@ -62,7 +71,7 @@ export class SearchService {
           if (href && (title || snippet)) {
             results.push({ title, url: href, snippet });
           }
-        });
+        }
       }
     } catch (e: any) {
       // Fallback silently if offline or blocked
@@ -86,7 +95,7 @@ export class SearchService {
           max_results: maxResults,
           include_answer: false,
         },
-        { timeout: 10000 }
+        { timeout: 10000, maxContentLength: SEARCH_RESPONSE_LIMIT }
       );
       if (res.status === 200 && Array.isArray(res.data?.results)) {
         return res.data.results.map((r: any) => ({
@@ -104,22 +113,24 @@ export class SearchService {
       const cleanUrl = url.split("?")[0].replace(/\/+$/, "");
       if (cleanUrl.includes("/comments/")) {
         const jsonUrl = cleanUrl + ".json";
-        const res = await axios.get(jsonUrl, {
+        const res = await safeHttpFetch(jsonUrl, {
           headers: {
             "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
             Accept: "application/json",
           },
-          timeout: 6000,
+          timeout: 6,
+          max_bytes: SEARCH_RESPONSE_LIMIT,
         });
 
-        if (res.status === 200 && Array.isArray(res.data) && res.data[0]) {
-          const post = res.data[0].data?.children?.[0]?.data || {};
+        const thread = res.status_code === 200 ? JSON.parse(res.text) : null;
+        if (Array.isArray(thread) && thread[0]) {
+          const post = thread[0].data?.children?.[0]?.data || {};
           const title = post.title || "";
           const selftext = post.selftext || "";
 
           const commentsText: string[] = [];
-          if (res.data.length > 1 && Array.isArray(res.data[1].data?.children)) {
-            for (const c of res.data[1].data.children.slice(0, 5)) {
+          if (thread.length > 1 && Array.isArray(thread[1].data?.children)) {
+            for (const c of thread[1].data.children.slice(0, 5)) {
               const body = (c.data?.body || "").trim();
               if (body && body.length > 25 && !body.startsWith("I am a bot") && body !== "[deleted]") {
                 commentsText.push(body.slice(0, 500));
@@ -136,14 +147,12 @@ export class SearchService {
       }
 
       // HTML scrape fallback
-      const res = await axios.get(url, { headers: BROWSER_HEADERS, timeout: 6000 });
-      if (res.status === 200) {
-        const $ = cheerio.load(res.data);
-        const paras: string[] = [];
-        $("p").each((_, el) => {
-          const t = $(el).text().trim();
-          if (t.length > 35) paras.push(t);
-        });
+      const res = await safeHttpFetch(url, { headers: BROWSER_HEADERS, timeout: 6, max_bytes: SEARCH_RESPONSE_LIMIT });
+      if (res.status_code === 200) {
+        const document = parse(res.text, { treeAdapter });
+        const paras = selectAll("p", document.children)
+          .map((paragraph) => textContent(paragraph).trim())
+          .filter((text) => text.length > 35);
         if (paras.length > 0) return paras.slice(0, 5).join(" | ").slice(0, 1200);
       }
     } catch {}
@@ -153,9 +162,9 @@ export class SearchService {
   private async scrapeReviewPage(url: string): Promise<string[]> {
     const excerpts: string[] = [];
     try {
-      const res = await axios.get(url, { headers: BROWSER_HEADERS, timeout: 8000 });
-      if (res.status === 200) {
-        const $ = cheerio.load(res.data);
+      const res = await safeHttpFetch(url, { headers: BROWSER_HEADERS, timeout: 8, max_bytes: SEARCH_RESPONSE_LIMIT });
+      if (res.status_code === 200) {
+        const document = parse(res.text, { treeAdapter });
         const keywords = [
           "rating", "overall rating", "work-life balance", "work life balance",
           "job security", "salary & benefits", "salary", "appraisal", "promotions",
@@ -163,18 +172,18 @@ export class SearchService {
         ];
         const seen = new Set<string>();
 
-        $("p, div, span, li").each((_, el) => {
-          const text = $(el).text().trim();
+        for (const element of selectAll("p, div, span, li", document.children)) {
+          const text = textContent(element).trim();
           const tLow = text.toLowerCase();
           if (text.length > 40 && text.length < 320 && keywords.some((k) => tLow.includes(k))) {
             const cleanSub = text.slice(0, 50);
             if (!seen.has(cleanSub)) {
               seen.add(cleanSub);
               excerpts.push(text);
-              if (excerpts.length >= 8) return false;
+              if (excerpts.length >= 8) break;
             }
           }
-        });
+        }
       }
     } catch {}
     return excerpts;
@@ -183,9 +192,9 @@ export class SearchService {
   private async scrapeInterviewPage(url: string): Promise<string[]> {
     const points: string[] = [];
     try {
-      const res = await axios.get(url, { headers: BROWSER_HEADERS, timeout: 8000 });
-      if (res.status === 200) {
-        const $ = cheerio.load(res.data);
+      const res = await safeHttpFetch(url, { headers: BROWSER_HEADERS, timeout: 8, max_bytes: SEARCH_RESPONSE_LIMIT });
+      if (res.status_code === 200) {
+        const document = parse(res.text, { treeAdapter });
         const keywords = [
           "round", "question", "coding", "technical", "assessment", "dsa",
           "leetcode", "topics", "experience", "test pattern", "hackerrank",
@@ -193,18 +202,18 @@ export class SearchService {
         ];
         const seen = new Set<string>();
 
-        $("h2, h3, p, li").each((_, el) => {
-          const text = $(el).text().trim();
+        for (const element of selectAll("h2, h3, p, li", document.children)) {
+          const text = textContent(element).trim();
           const tLow = text.toLowerCase();
           if (text.length > 25 && text.length < 400 && keywords.some((k) => tLow.includes(k))) {
             const cleanSub = text.slice(0, 60);
             if (!seen.has(cleanSub)) {
               seen.add(cleanSub);
               points.push(text);
-              if (points.length >= 10) return false;
+              if (points.length >= 10) break;
             }
           }
-        });
+        }
       }
     } catch {}
     return points;

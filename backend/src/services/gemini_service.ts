@@ -577,11 +577,11 @@ Return ONLY the corrected, compilable Mermaid code:
     const webText = webLines.join("\n\n") || "No web discussion questions recorded.";
 
     // 4. Portal Details
-    const portalNotes = context.portal_additional_notes || campusInfo.additional_details || "";
+    const portalNotes = context.portal_additional_notes || "";
     const portalElig = context.portal_eligibility || "";
     const portalSkills = context.portal_skills || "";
     const portalLoc = context.portal_location || "";
-    const portalCtc = context.portal_claimed_ctc || compInfo.claimed_ctc || "";
+    const portalCtc = context.portal_claimed_ctc || "";
 
     // 5. Alumni
     const alumniLines = (alumniInfo || []).slice(0, 8).map((a: any) => {
@@ -613,12 +613,12 @@ Company Name: ${companyName}
 Specific Role: ${targetRole}
 
 [OFFICIAL THAPAR PLACEMENT PORTAL NOTICE & CRITERIA]
-Claimed CTC: ${portalCtc || compInfo.claimed_ctc || "N/A"}
-Eligible Branches & CGPA: ${portalElig || "Standard B.Tech branches (COE, CSE, ENC, ECE)"}
-Work Locations: ${portalLoc || "Noida, Gurugram, Hyderabad, Bengaluru"}
-Required Tech Skills: ${portalSkills || "Software Development, Problem Solving, Core CS"}
+Claimed CTC: ${portalCtc || "Not disclosed in the notice"}
+Eligible Branches & CGPA: ${portalElig || "Not disclosed in the notice"}
+Work Locations: ${portalLoc || "Not disclosed in the notice"}
+Required Tech Skills: ${portalSkills || "Not disclosed in the notice"}
 Placement Notice Details / Selection Process:
-${portalNotes || "Standard selection process: Online Assessment followed by Technical and HR interview rounds."}
+${portalNotes || "Not disclosed in the notice"}
 
 [COMPENSATION AUDIT]
 Stated CTC: ${compInfo.claimed_ctc || "N/A"}
@@ -648,6 +648,7 @@ ${otherText}
 ${webText}
 
 [HIGH-YIELD TOPIC WEIGHTS & CODING ARCHETYPES]
+Use this section as preparation guidance. Treat estimates and suggested topics as recommendations, and keep them separate from facts stated in the notice.
 Topic Breakdown: ${topicsStr}
 Coding Archetypes:
 ${archetypesStr}
@@ -694,6 +695,7 @@ STRICT FORMATTING & RESPONSE STRUCTURE RULES:
 7. CLICKABLE RESOURCE LINKS: Format links as [Resource Title](https://...).
 8. STRICT ANTI-HALLUCINATION & FACTUAL HONESTY RULE:
    - NEVER HALLUCINATE OR GUESS. If a detail is not present in verified data, explicitly state it is not disclosed in official campus records.
+   - State interview rounds or a selection pipeline only if the notice or cited campus records provide them. Omit the flowchart when no selection process is documented.
 9. STRICT NO EMOJIS RULE: Strictly zero emoji characters.
 10. Tone: Encouraging, friendly, clear, straightforward.
 `;

@@ -54,15 +54,14 @@ function isDisallowedIP(ip: string): boolean {
     if (lower.startsWith("fc") || lower.startsWith("fd")) return true;
     // Link local fe80::/10
     if (lower.startsWith("fe8") || lower.startsWith("fe9") || lower.startsWith("fea") || lower.startsWith("feb")) return true;
-    // Multicast ff00::/8
-    if (lower.startsWith("ff")) return true;
-    return false;
+    // Limit IPv6 destinations to global unicast addresses.
+    return !/^[23][\da-f]{3}:/i.test(lower);
   }
 
   return true;
 }
 
-export async function validateSafeUrl(urlStr: string): Promise<void> {
+async function resolveSafeUrl(urlStr: string) {
   if (!urlStr || typeof urlStr !== "string") {
     throw new Error("URL must be a non-empty string.");
   }
@@ -78,7 +77,11 @@ export async function validateSafeUrl(urlStr: string): Promise<void> {
     throw new Error("Only HTTP and HTTPS URLs are permitted.");
   }
 
-  const hostname = parsed.hostname;
+  if (parsed.username || parsed.password) {
+    throw new Error("URLs containing credentials are prohibited.");
+  }
+
+  const hostname = parsed.hostname.replace(/^\[|\]$/g, "");
   if (!hostname) {
     throw new Error("URL missing valid hostname.");
   }
@@ -93,23 +96,29 @@ export async function validateSafeUrl(urlStr: string): Promise<void> {
     if (isDisallowedIP(hostname)) {
       throw new Error(`Target URL points to restricted IP (${hostname}). Prohibited.`);
     }
-    return;
+    return { parsed, addresses: [{ address: hostname, family: net.isIPv4(hostname) ? 4 as const : 6 as const }] };
   }
 
   // DNS resolution check
   try {
     const addresses = await dns.lookup(hostname, { all: true });
+    if (!addresses.length) throw new Error("No addresses returned.");
     for (const addr of addresses) {
       if (isDisallowedIP(addr.address)) {
         throw new Error(`Target URL resolves to restricted network IP (${addr.address}). Prohibited.`);
       }
     }
+    return { parsed, addresses };
   } catch (err: any) {
     if (err.message && err.message.includes("restricted")) {
       throw err;
     }
     throw new Error(`Could not resolve hostname '${hostname}': ${err.message}`);
   }
+}
+
+export async function validateSafeUrl(urlStr: string): Promise<void> {
+  await resolveSafeUrl(urlStr);
 }
 
 export interface SafeFetchResponse {
@@ -141,15 +150,21 @@ export async function safeHttpFetch(
   };
 
   while (true) {
-    await validateSafeUrl(currentUrl);
+    const { parsed, addresses } = await resolveSafeUrl(currentUrl);
 
     let res: AxiosResponse;
     try {
-      res = await axios.get(currentUrl, {
+      res = await axios.get(parsed.href, {
         headers: reqHeaders,
         timeout,
         responseType: "arraybuffer",
         maxRedirects: 0,
+        maxContentLength: maxBytes,
+        proxy: false,
+        lookup: (_hostname, _options, callback) => callback(null, addresses.map(({ address, family }) => ({
+          address,
+          family: family === 4 ? 4 : 6,
+        }))),
         validateStatus: () => true,
       });
     } catch (err: any) {
@@ -166,12 +181,7 @@ export async function safeHttpFetch(
         throw new Error("Redirect response missing Location header.");
       }
 
-      if (loc.startsWith("/")) {
-        const parsed = new URL(currentUrl);
-        currentUrl = `${parsed.protocol}//${parsed.host}${loc}`;
-      } else {
-        currentUrl = loc;
-      }
+      currentUrl = new URL(loc, parsed).href;
       continue;
     }
 

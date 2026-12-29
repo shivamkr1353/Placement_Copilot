@@ -1,7 +1,7 @@
 import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
 import multer from "multer";
-import pdf from "pdf-parse";
+import { PDFParse } from "pdf-parse";
 import {
   ADMIN_SECRET_KEY,
 } from "./config";
@@ -36,8 +36,14 @@ function getGeminiService(req: Request): GeminiService {
 
 const app = express();
 const upload = multer({ limits: { fileSize: 25 * 1024 * 1024 } }); // 25 MB
-// PDF.js accepts Uint8Array and reads its exact byte range. Older pdf-parse types only declare Buffer.
-const parsePdfBytes = pdf as (data: Uint8Array) => ReturnType<typeof pdf>;
+async function parsePdfBytes(data: Uint8Array) {
+  const parser = new PDFParse({ data, isEvalSupported: false });
+  try {
+    return await parser.getText({ pageJoiner: "" });
+  } finally {
+    await parser.destroy();
+  }
+}
 
 app.use(express.json({ limit: "15mb" }));
 app.use(express.urlencoded({ extended: true, limit: "15mb" }));
@@ -194,7 +200,7 @@ app.post("/api/extract-pdf", upload.single("file"), async (req: Request, res: Re
 
     if (autoParse) {
       try {
-        const [parsed] = await llmRouter.extractDriveContext(fullText.slice(0, 12000), "gemini");
+        const [parsed] = await llmRouter.extractDriveContext(fullText.slice(0, 12000), "gemini", getGeminiService(req));
         parsedFields = parsed;
       } catch (e: any) {
         console.warn(`[API] Error running LLM extraction on PDF: ${e.message}`);
@@ -203,7 +209,7 @@ app.post("/api/extract-pdf", upload.single("file"), async (req: Request, res: Re
 
     res.json({
       filename: req.file.originalname,
-      num_pages: data.numpages,
+      num_pages: data.total,
       word_count: fullText.split(/\s+/).length,
       character_count: fullText.length,
       extracted_text: fullText.slice(0, 12000),
@@ -246,7 +252,7 @@ app.post("/api/extract-pdf-from-url", async (req: Request, res: Response) => {
     let parsedFields: Record<string, any> = {};
     if (body.auto_parse !== false) {
       try {
-        const [parsed] = await llmRouter.extractDriveContext(fullText.slice(0, 12000), "gemini");
+        const [parsed] = await llmRouter.extractDriveContext(fullText.slice(0, 12000), "gemini", getGeminiService(req));
         parsedFields = parsed;
       } catch (e: any) {
         console.warn(`[API] Error running LLM extraction on PDF URL: ${e.message}`);
@@ -258,7 +264,7 @@ app.post("/api/extract-pdf-from-url", async (req: Request, res: Response) => {
 
     res.json({
       filename,
-      num_pages: data.numpages,
+      num_pages: data.total,
       word_count: fullText.split(/\s+/).length,
       character_count: fullText.length,
       extracted_text: fullText.slice(0, 12000),
@@ -488,7 +494,8 @@ app.post("/api/evaluate-mermaid", async (req: Request, res: Response) => {
   const [correctedCode, fixedBy] = await llmRouter.evaluateAndFixMermaid(
     body.mermaid_code,
     body.error || "",
-    body.provider
+    body.provider,
+    getGeminiService(req)
   );
 
   res.json({
