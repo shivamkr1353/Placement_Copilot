@@ -10,7 +10,7 @@ Placement Copilot is a Chrome extension for students using the Thapar Institute 
 2. Click **Load unpacked** and select the folder containing `manifest.json`.
 3. Open **Placement Copilot** from the Extensions menu and review the data disclosure. Enter a company and role or upload a sample PDF, then choose **Analyze Company** and **Ask AI**. Automatic notice capture requires your own access to the Thapar placement portal.
 
-[Run locally](#local-setup) · [Reviewer walkthrough](#reviewer-walkthrough) · [Architecture](#architecture) · [Submission checklist](#submission-pack-checklist)
+[Run locally](#local-setup) · [Extension walkthrough with screenshots](docs/extension-walkthrough.md) · [Architecture](#architecture) · [Submission checklist](#submission-pack-checklist)
 
 ![Placement Copilot results with compensation estimates and interview preparation tabs](assets/store-listing/placement-results-light.png)
 
