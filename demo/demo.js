@@ -11,10 +11,10 @@ let report;
 let busy = false;
 let conversation = [];
 
-async function request(path, payload) {
+async function request(path, payload, { requiresKey = true } = {}) {
   const key = geminiKey.value.trim();
-  if (!key) throw new Error("Enter your Gemini API key to continue.");
-  const headers = { "X-Gemini-API-Key": key };
+  if (requiresKey && !key) throw new Error("Enter your Gemini API key to continue.");
+  const headers = key ? { "X-Gemini-API-Key": key } : {};
   if (!(payload instanceof FormData)) headers["Content-Type"] = "application/json";
   const response = await fetch(path, {
     method: "POST",
@@ -23,6 +23,14 @@ async function request(path, payload) {
   });
   if (!response.ok) {
     if (response.status === 429) throw new Error("Too many requests. Try again in a moment.");
+    if (path === "/api/extract-pdf") {
+      if (response.status === 413) throw new Error("The PDF is larger than 25 MB.");
+      const error = await response.json().catch(() => null);
+      if (error?.detail?.startsWith("No readable text found")) {
+        throw new Error("This PDF has no selectable text. Upload a text-based PDF or paste the notice into the form.");
+      }
+      throw new Error("Could not read this PDF. Try opening it and saving an unlocked copy, or paste the notice into the form.");
+    }
     throw new Error("The request failed. Check your Gemini key and try again.");
   }
   return response;
@@ -38,17 +46,29 @@ function setBusy(value) {
 byId("pdf-file").addEventListener("change", async (event) => {
   const file = event.target.files[0];
   if (!file || busy) return;
+  if (!/\.pdf$/i.test(file.name) || file.size > 25 * 1024 * 1024) {
+    analysisStatus.textContent = "Choose a PDF up to 25 MB.";
+    event.target.value = "";
+    return;
+  }
   setBusy(true);
   analysisStatus.textContent = "Reading the PDF…";
   try {
     const payload = new FormData();
     payload.append("file", file);
-    payload.append("auto_parse", "true");
-    const response = await request("/api/extract-pdf", payload);
+    payload.append("auto_parse", String(Boolean(geminiKey.value.trim())));
+    const response = await request("/api/extract-pdf", payload, { requiresKey: false });
     const data = await response.json();
     notice.value = data.extracted_text;
-    if (data.parsed_fields?.company_name) company.value = data.parsed_fields.company_name;
-    if (data.parsed_fields?.role) role.value = data.parsed_fields.role;
+    company.value = data.parsed_fields?.company_name ?? "";
+    role.value = data.parsed_fields?.role ?? "";
+    report = undefined;
+    conversation = [];
+    byId("messages").replaceChildren();
+    byId("report").textContent = "Run an analysis to see the placement brief.";
+    byId("topics").replaceChildren();
+    byId("topics").hidden = true;
+    chatStatus.textContent = "";
     analysisStatus.textContent = "PDF loaded. Confirm the company and role before analyzing.";
   } catch (error) {
     analysisStatus.textContent = error.message;
