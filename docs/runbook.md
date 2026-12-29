@@ -10,8 +10,8 @@
 | Release preview disclosure and analytics behavior | Verified first-run consent and disabled client analytics in the packaged preview |
 | Unpacked Chromium extension | Preview loaded locally with its service worker and side panel |
 | v1/v2 evaluation | Local API checks and model-backed Qwen notice extraction run on both revisions. Live Gemini report and chat evaluation is pending. [Results](eval-report.md) |
-| AWS HTTPS browser demo | Live PDF upload, analysis, and streaming chat passed with the fictional notice. [Open the demo](https://15.252.13.8/) |
-| Chrome Web Store | Submission paused. The browser demo opens directly from the public link. |
+| Private AWS demo | PDF upload, live analysis, and streaming chat passed with a fictional notice. Access requires an SSH tunnel. |
+| Chrome Web Store | Submission paused. |
 
 ## Local verification steps
 
@@ -22,11 +22,9 @@
 5. Review the [listing screenshots](../assets/store-listing/README.md) for the simulated report and chat flow. Reproducing analysis and chat against the real API requires a configured provider. If you have a private Gemini key, use Settings or `backend/.env` and run a fictional manual-entry case. Run `npm test --prefix backend` with a working server-side Gemini key for the existing end-to-end suite.
 6. Run `node evals/local.mjs --revision <commit>` from the repository root after compiling the backend. Use a configured provider for the [notice evaluator](../evals/README.md) or the [full-workflow eval protocol](eval-report.md). Record the code revision, provider, fixture revision and timestamp, and retain only de-identified outputs.
 
-## AWS browser demo
+## Private AWS demo
 
-The [public demo](https://15.252.13.8/) runs on one Mumbai EC2 instance. Use the sample notice to try PDF extraction, analysis, and chat. The backend stores the Gemini key in its service environment. Visitors use the host’s Gemini quota. Shared report caching is disabled, and the browser demo has no account sign-in.
-
-Nginx serves the `demo/` frontend and forwards its API requests to the loopback backend. The instance uses an Elastic IP and a Let's Encrypt certificate. The `placement-copilot-cert-renew.timer` service checks for renewal twice a day while the instance is running.
+The private backend runs on one Mumbai EC2 instance and listens on loopback. An authorized operator can forward local port 8000 to port 8000 on the instance over SSH and use the unpacked preview described in the [README](../README.md#local-setup).
 
 ## AWS release steps
 
