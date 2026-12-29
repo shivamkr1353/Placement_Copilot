@@ -10,7 +10,9 @@ Placement Copilot is a Chrome extension for students using the Thapar Institute 
 2. Click **Load unpacked** and select the folder containing `manifest.json`.
 3. Open **Placement Copilot** from the Extensions menu and review the data disclosure. Enter a company and role or upload a sample PDF, then choose **Analyze Company** and **Ask AI**. Automatic notice capture requires your own access to the Thapar placement portal.
 
-[Run locally](#local-setup) · [Extension walkthrough with screenshots](docs/extension-walkthrough.md) · [Architecture](#architecture) · [Submission checklist](#submission-pack-checklist)
+[Step-by-step screenshot walkthrough](docs/extension-walkthrough.md) · [Watch the full demo video on Google Drive](https://drive.google.com/file/d/1mKNde2FKi8KLraFxSrwGW0QtGl41donM/view?usp=drive_link)
+
+[Run locally](#local-setup) · [Architecture](#architecture) · [Submission checklist](#submission-pack-checklist)
 
 ![Placement Copilot results with compensation estimates and interview preparation tabs](assets/store-listing/placement-results-light.png)
 
@@ -115,8 +117,8 @@ Known limits include scanned PDFs without selectable text and gaps in campus evi
 | Artifact | Status or link |
 | --- | --- |
 | 1. Public GitHub repo and local setup | [Public repo](https://github.com/shivamkr1353/Placement_Copilot) · [Local setup](#local-setup). Target under 10 minutes after prerequisites are installed. Setup time has not been measured. |
-| 2. Live cloud URL or screen recording | [Installable Chrome demo connected to AWS](https://github.com/shivamkr1353/Placement_Copilot/releases/tag/v1.4.1). Shareable screen recording pending. |
-| 3. Two-minute demo video | **TBD** — add the shareable video URL after recording. |
+| 2. Live cloud URL or screen recording | [Installable Chrome demo connected to AWS](https://github.com/shivamkr1353/Placement_Copilot/releases/tag/v1.4.1) · [Step-by-step screenshot walkthrough](docs/extension-walkthrough.md) |
+| 3. Two-minute demo video | [Full demo recording on Google Drive](https://drive.google.com/file/d/1mKNde2FKi8KLraFxSrwGW0QtGl41donM/view?usp=drive_link) (7:00). Two-minute cut pending. |
 | 4. One-page case study | [Case study](docs/case-study.md) |
 | 5. Discovery notes | [Two anonymized student responses](docs/discovery-notes.md), including the reported practical-task baselines. |
 | 6. Eval report | [56 labeled notices, scoring script, and two saved version reports](evals/README.md). [Failure details](docs/eval-report.md). Live Gemini report and chat evaluation is pending. |
