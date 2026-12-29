@@ -65,6 +65,9 @@ window.addEventListener("unhandledrejection", (event) => {
 });
 
 let currentDossier = null;
+let currentChatContext = null;
+let analysisRequest = null;
+let chatRequest = null;
 let chatHistory = [];
 let currentRawPageText = "";
 let currentPageUrl = "";
@@ -1184,7 +1187,10 @@ function clearQueryTarget() {
 // Resets everything back to the initial state so user can analyze a new company
 function resetToNewCompany() {
   // 1. Clear state
+  analysisRequest?.abort();
+  chatRequest?.abort();
   currentDossier = null;
+  currentChatContext = null;
   chatHistory = [];
 
   // 2. Hide results and errors
@@ -1473,12 +1479,11 @@ function initEventListeners() {
 
 // 4. Run Analysis
 async function runAnalysis() {
+  if (analysisRequest) return;
   const companyName = document.getElementById("input-company").value.trim();
   const role = document.getElementById("input-role").value.trim();
   const ctc = document.getElementById("input-ctc").value.trim();
   const location = document.getElementById("input-location") ? document.getElementById("input-location").value.trim() : "";
-  const jobType = document.getElementById("input-job-type") ? document.getElementById("input-job-type").value.trim() : "";
-  const deadline = document.getElementById("input-deadline") ? document.getElementById("input-deadline").value.trim() : "";
   const probation = document.getElementById("input-probation") ? document.getElementById("input-probation").value.trim() : "";
   const eligibility = document.getElementById("input-eligibility") ? document.getElementById("input-eligibility").value.trim() : "";
   const skillsText = document.getElementById("input-skills") ? document.getElementById("input-skills").value.trim() : "";
@@ -1490,13 +1495,16 @@ async function runAnalysis() {
     return;
   }
 
+  const controller = new AbortController();
+  analysisRequest = controller;
+  const analyzeButton = document.getElementById("btn-analyze");
+  analyzeButton.disabled = true;
   hideError();
   const analysisStartTime = Date.now();
   posthogCapture("analysis_started", { company: companyName, role: role, provider: currentProvider });
   updateQueryPanelSummary();
   toggleQueryPanel(true); // Automatically collapse query panel on audit start to maximize screen space
   showProgress();
-  resetChatForCompany(companyName, role);
 
   const stepTimers = [
     setTimeout(() => activateStep(2, "Checking past college placement records..."), 700),
@@ -1521,7 +1529,7 @@ async function runAnalysis() {
       try {
         const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
         if (tabs && tabs[0] && tabs[0].url && (!publicRelease || isPlacementPortalUrl(tabs[0].url))) {
-          currentPageUrl = tabs[0].url;
+          if (!controller.signal.aborted) currentPageUrl = tabs[0].url;
         }
       } catch (_) {}
     }
@@ -1544,10 +1552,9 @@ async function runAnalysis() {
     const res = await fetch(`${BACKEND_URL}/api/analyze`, {
       method: "POST",
       headers: getApiHeaders(),
+      signal: controller.signal,
       body: JSON.stringify(payload)
     });
-
-    stepTimers.forEach(t => clearTimeout(t));
 
     if (!res.ok) {
       const err = await res.text();
@@ -1555,7 +1562,15 @@ async function runAnalysis() {
     }
 
     const dossier = await res.json();
-    currentDossier = dossier;
+    if (controller.signal.aborted) return;
+    currentChatContext = {
+      ...dossier,
+      portal_additional_notes: extraNotes,
+      portal_eligibility: eligibility,
+      portal_skills: skillsText,
+      portal_location: location,
+      portal_claimed_ctc: ctc
+    };
     const durationSec = Math.round((Date.now() - analysisStartTime) / 100) / 10;
     posthogCapture("analysis_completed", {
       company: companyName,
@@ -1564,16 +1579,19 @@ async function runAnalysis() {
       duration_seconds: durationSec
     });
     renderDossier(dossier);
-    hideProgress();
   } catch (error) {
-    stepTimers.forEach(t => clearTimeout(t));
-    hideProgress();
+    if (controller.signal.aborted) return;
     posthogCapture("analysis_failed", {
       company: companyName,
       role: role,
       error: error.message
     });
     showError(`Analysis failed: ${error.message}. Please make sure the backend is running.`);
+  } finally {
+    stepTimers.forEach(clearTimeout);
+    analysisRequest = null;
+    analyzeButton.disabled = false;
+    hideProgress();
   }
 }
 
@@ -1602,7 +1620,7 @@ function showProgress() {
 
 function hideProgress() {
   document.getElementById("progress-container").classList.add("rs-hidden");
-  document.getElementById("dossier-container").classList.remove("rs-hidden");
+  document.getElementById("dossier-container").classList.toggle("rs-hidden", !currentDossier);
 }
 
 function showError(msg) {
@@ -2484,6 +2502,7 @@ function renderAlumniSection(customComp = null, alumniLinks = null) {
   `;
 }
 function resetChatForCompany(companyName, roleName) {
+  chatRequest?.abort();
   chatHistory = [];
   const comp = (companyName || "").trim() || "Target Company";
   const r = (roleName || "").trim() || "Technical Role";
@@ -2565,6 +2584,7 @@ async function readChatStream(body, onDelta) {
 }
 
 async function sendChatMessage() {
+  if (chatRequest || analysisRequest) return;
   const inputEl = document.getElementById("chat-input");
   const query = inputEl.value.trim();
   if (!query) return;
@@ -2578,34 +2598,24 @@ async function sendChatMessage() {
     return;
   }
 
-  chatHistory.push({ role: "user", content: query });
+  const controller = new AbortController();
+  chatRequest = controller;
+  const sendButton = document.getElementById("btn-chat-send");
+  sendButton.disabled = true;
+  const userMessage = { role: "user", content: query };
   const assistantBubble = appendMessage("assistant", "*Checking company records, reviews, and salary data...*");
   let fullResponse = "";
   let streaming = false;
 
   try {
-    const extraNotes = document.getElementById("input-additional-notes") ? document.getElementById("input-additional-notes").value.trim() : "";
-    const eligText = document.getElementById("input-eligibility") ? document.getElementById("input-eligibility").value.trim() : "";
-    const skillsText = document.getElementById("input-skills") ? document.getElementById("input-skills").value.trim() : "";
-    const locText = document.getElementById("input-location") ? document.getElementById("input-location").value.trim() : "";
-    const ctcText = document.getElementById("input-ctc") ? document.getElementById("input-ctc").value.trim() : "";
-
-    const enrichedContext = {
-      ...(currentDossier || {}),
-      portal_additional_notes: extraNotes,
-      portal_eligibility: eligText,
-      portal_skills: skillsText,
-      portal_location: locText,
-      portal_claimed_ctc: ctcText
-    };
-
     const res = await fetch(`${BACKEND_URL}/api/chat`, {
       method: "POST",
       headers: getApiHeaders(),
+      signal: controller.signal,
       body: JSON.stringify({
         company_name: currentDossier.company_name,
-        context: enrichedContext,
-        messages: chatHistory,
+        context: currentChatContext,
+        messages: [...chatHistory, userMessage],
         provider: currentProvider
       })
     });
@@ -2620,7 +2630,7 @@ async function sendChatMessage() {
       if (!renderScheduled) {
         renderScheduled = true;
         requestAnimationFrame(() => {
-          if (streaming) {
+          if (streaming && !controller.signal.aborted) {
             renderMarkdown(assistantBubble, fullResponse, false);
             scrollChatToBottom();
           }
@@ -2629,21 +2639,26 @@ async function sendChatMessage() {
       }
     });
     streaming = false;
+    if (controller.signal.aborted) return;
     if (!fullResponse.trim()) throw new Error("The backend returned an empty answer.");
 
     // Final render with full Mermaid flowchart compilation
     await renderMarkdown(assistantBubble, fullResponse, true);
     scrollChatToBottom();
 
-    chatHistory.push({ role: "assistant", content: fullResponse });
+    if (!controller.signal.aborted) chatHistory.push(userMessage, { role: "assistant", content: fullResponse });
   } catch (err) {
     streaming = false;
+    if (controller.signal.aborted) return;
     if (fullResponse) await renderMarkdown(assistantBubble, fullResponse, false);
     else assistantBubble.textContent = "";
     const notice = document.createElement("p");
     notice.textContent = `Chat error: ${err.message} Try sending your question again.`;
     assistantBubble.appendChild(notice);
     scrollChatToBottom();
+  } finally {
+    chatRequest = null;
+    sendButton.disabled = false;
   }
 }
 
