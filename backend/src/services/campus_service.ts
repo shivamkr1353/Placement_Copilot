@@ -500,24 +500,32 @@ export class CampusService {
         if (off.ctcNote) notesParts.push(String(off.ctcNote));
         if (off.stipendNote) notesParts.push(`Stipend Note: ${off.stipendNote}`);
         if (off.stipend) notesParts.push(`Stipend: ₹${off.stipend}/month`);
-
-        const branchesAllowed: string[] = [];
-        if (Array.isArray(off.branches)) {
-          branchesAllowed.push(...off.branches.map(String));
+        if (nd) notesParts.push(`Notice date: ${nd}`);
+        if (off.eligibilityNote) notesParts.push(`Eligibility note: ${off.eligibilityNote}`);
+        if (off.branchesNote) notesParts.push(`Branches note: ${off.branchesNote}`);
+        if (off.branchwiseBreakup && typeof off.branchwiseBreakup === "object" && !Array.isArray(off.branchwiseBreakup)) {
+          const breakdown = Object.entries(off.branchwiseBreakup)
+            .map(([branch, count]) => `${branch}: ${count}`)
+            .join(", ");
+          if (breakdown) notesParts.push(`Selections by branch: ${breakdown}`);
         }
+
+        const branches = Array.isArray(off.branchesAllowed) ? off.branchesAllowed : off.branches;
+        const cutoff = String(off.eligibilityCgpa ?? "").trim() || String(off.cutOff ?? "").trim();
+        const selected = off.studentsSelected;
 
         visits.push({
           year,
           batch: off.batch ? String(off.batch) : `${year} Batch`,
-          role: off.roleName || off.role || "Technical Role",
+          role: off.jobRole || off.roleName || off.role || "Technical Role",
           ctc_lpa: ctcVal,
           ctc_text: ctcStr || (ctcVal ? `₹${ctcVal} LPA` : "Not Disclosed"),
           base_pay_lpa: null,
           shortlisted_oa: null,
-          final_selects: null,
+          final_selects: typeof selected === "string" ? selected.trim() || null : selected ?? null,
           interview_rounds: ["Online Assessment", "Technical Interview", "HR Round"],
-          eligibility_cgpa: off.cutOff ? `CGPA >= ${off.cutOff}` : "",
-          branches_allowed: branchesAllowed,
+          eligibility_cgpa: cutoff ? `CGPA >= ${cutoff}` : "",
+          branches_allowed: Array.isArray(branches) ? branches.map(String) : [],
           notes: notesParts.join(" | "),
         });
       }

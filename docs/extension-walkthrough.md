@@ -32,6 +32,8 @@ Open **Salary** to see the stated CTC, estimated take-home pay, variable compens
 
 Open **Last Year Hiring** to see earlier campus visits and any available hiring records. Check the year and role before comparing them with the current opening.
 
+This frame predates the export-field fix. A fresh Optum analysis shows the recorded role names, selection counts or status, CGPA cutoff, and branches where the dataset includes them.
+
 ![Previous campus hiring records for Optum](../assets/walkthrough/video-06-hiring.jpg)
 
 ## 6. Check work culture and review sources · 2:51
